@@ -31,7 +31,7 @@ export const PAGE_TITLES = {
   therapists: ['Therapist management', 'Manage therapist profiles, attendance (ABSENT/PRESENT), and workloads.'],
   services: ['Services & pricing', 'Maintain the services offered by your branch.'],
   transactions: ['Transactions', 'Record customer payments and review transaction history.'],
-  reports: ['Sales reports', 'Review recorded sales, therapist commissions (30%), and spa revenue (70%).'],
+  reports: ['Sales reports', 'Review recorded sales and therapist workload summaries.'],
   users: ['User accounts', 'Control access based on each team member’s responsibilities.']
 };
 

@@ -42,7 +42,7 @@ export function ReportsPage({ refreshKey }) {
     <>
       <PageHeading
         title="Sales & operations reports"
-        description="Generate a clear summary of recorded payments and therapist commissions for your selected reporting period."
+        description="Generate a clear summary of recorded payments and therapist workload for your selected reporting period."
       />
       <section className="panel report-filter-panel">
         <div>
@@ -108,9 +108,9 @@ export function ReportsPage({ refreshKey }) {
       <section className="panel report-table-panel" style={{ marginTop: '24px' }}>
         <div className="panel-heading">
           <div>
-            <span className="section-kicker">STAFF COMMISSIONS & WORKLOAD</span>
-            <h3>Therapist performance & commissions</h3>
-            <p>Completed appointments and revenue rendered in this reporting period</p>
+            <span className="section-kicker">STAFF WORKLOAD</span>
+            <h3>Therapist performance summary</h3>
+            <p>Completed appointments and total revenue rendered in this reporting period</p>
           </div>
         </div>
         {loading ? (
@@ -123,30 +123,16 @@ export function ReportsPage({ refreshKey }) {
                   <th>THERAPIST</th>
                   <th>SERVICES COMPLETED</th>
                   <th>TOTAL SERVICE REVENUE</th>
-                  <th>THERAPIST SHARE (30% SAHOD)</th>
-                  <th>SPA SHARE (70%)</th>
                 </tr>
               </thead>
               <tbody>
                 {data.therapistStats.map((t) => {
                   const rev = Number(t.total_revenue || 0);
-                  const therapistComm = rev * 0.3;
-                  const spaShare = rev * 0.7;
                   return (
                     <tr key={t.id}>
                       <td><strong className="cell-primary">{t.name}</strong></td>
                       <td><span className="visit-count">{t.services_completed}</span></td>
                       <td><strong className="cell-primary">{money(rev)}</strong></td>
-                      <td>
-                        <span className="therapist-commission-badge" style={{ background: '#e8f5e9', color: '#1b5e20', border: '1px solid #c8e6c9', fontWeight: 800 }}>
-                          {money(therapistComm)} (30%)
-                        </span>
-                      </td>
-                      <td>
-                        <strong style={{ color: '#881c2d', fontWeight: 700 }}>
-                          {money(spaShare)} (70%)
-                        </strong>
-                      </td>
                     </tr>
                   );
                 })}
@@ -159,7 +145,7 @@ export function ReportsPage({ refreshKey }) {
       </section>
 
       <div className="report-method-note">
-        <ShieldCheck size={16} /> Report totals reflect payment records entered by authorized staff; commissions are calculated from completed paid services.
+        <ShieldCheck size={16} /> Report totals reflect payment records entered by authorized SPARAYA staff.
       </div>
     </>
   );
