@@ -375,8 +375,8 @@ export function AppointmentsPage({ user, refreshKey, onChanged, notify }) {
                             fontWeight: 800,
                             padding: '2px 6px',
                             borderRadius: '4px',
-                            background: item.source === 'walk-in' ? 'rgba(230, 81, 0, 0.12)' : 'rgba(136, 28, 45, 0.12)',
-                            color: item.source === 'walk-in' ? '#e65100' : '#881c2d'
+                            background: item.source === 'walk-in' ? 'rgba(194, 157, 89, 0.16)' : 'rgba(35, 77, 56, 0.14)',
+                            color: item.source === 'walk-in' ? '#a67b2e' : '#234d38'
                           }}>
                             {item.source === 'walk-in' ? '🚶 WALK-IN' : '📅 RESERVATION'}
                           </span>
@@ -388,7 +388,7 @@ export function AppointmentsPage({ user, refreshKey, onChanged, notify }) {
                         </div>
                         {item.reminded_at && (
                           <div style={{ marginTop: '3px' }}>
-                            <span style={{ fontSize: '0.76rem', background: '#fcedef', color: '#881c2d', padding: '2px 7px', borderRadius: '6px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                            <span style={{ fontSize: '0.76rem', background: '#eaf3ed', color: '#234d38', padding: '2px 7px', borderRadius: '6px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                               <Bell size={11} /> Reminded ({item.reminded_at.slice(11, 16)})
                             </span>
                           </div>
@@ -407,11 +407,6 @@ export function AppointmentsPage({ user, refreshKey, onChanged, notify }) {
                             <div className="cell-primary">{item.service_name}</div>
                             <div className="cell-muted">
                               {money(item.service_price)}
-                              {Boolean(item.has_room) && (
-                                <span style={{ marginLeft: '6px', color: '#881c2d', fontWeight: 700, fontSize: '0.76rem', background: 'rgba(136, 28, 45, 0.08)', padding: '2px 5px', borderRadius: '4px' }}>
-                                  + Room (₱100)
-                                </span>
-                              )}
                             </div>
                           </div>
                         </div>
@@ -454,9 +449,9 @@ export function AppointmentsPage({ user, refreshKey, onChanged, notify }) {
                                 disabled={sendingReminder === item.id}
                                 title={item.reminded_at ? `Reminder already sent at ${item.reminded_at.slice(11, 16)}. Click to re-send.` : 'Send instant advance reminder to customer'}
                                 style={{
-                                  background: item.reminded_at ? '#fcedef' : 'rgba(136, 28, 45, 0.08)',
-                                  color: '#881c2d',
-                                  borderColor: '#ebcad0',
+                                  background: item.reminded_at ? '#eaf3ed' : 'rgba(35, 77, 56, 0.1)',
+                                  color: '#234d38',
+                                  borderColor: '#c4ded0',
                                   width: '32px',
                                   height: '32px',
                                   borderRadius: '8px',
@@ -630,33 +625,6 @@ export function AppointmentsPage({ user, refreshKey, onChanged, notify }) {
               <Field label="Booking type" type="select" value={form.source} onChange={(v) => update('source', v)} options={[{ value: 'staff', label: 'Reserved / staff entry' }, { value: 'walk-in', label: 'Walk-in' }]} />
             </div>
 
-            {/* Room Add-on checkbox in Add Appointment */}
-            <div style={{
-              margin: '12px 0',
-              padding: '12px 14px',
-              borderRadius: '10px',
-              border: form.has_room ? '2px solid #881c2d' : '1px solid var(--border-color, #e0d5d5)',
-              background: form.has_room ? 'rgba(136, 28, 45, 0.05)' : 'transparent',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              cursor: 'pointer'
-            }} onClick={() => update('has_room', !form.has_room)}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <DoorOpen size={20} color={form.has_room ? '#881c2d' : '#666'} />
-                <div>
-                  <strong style={{ fontSize: '0.92rem' }}>Avail Private Room (+₱100)</strong>
-                  <div style={{ fontSize: '0.78rem', color: '#777' }}>Additional ₱100 fee added to the customer's total</div>
-                </div>
-              </div>
-              <input
-                type="checkbox"
-                checked={form.has_room}
-                onChange={(e) => update('has_room', e.target.checked)}
-                style={{ width: '18px', height: '18px', accentColor: '#881c2d' }}
-              />
-            </div>
-
             <Field label="Notes (optional)" type="textarea" value={form.notes} onChange={(v) => update('notes', v)} placeholder="Add appointment notes" />
             <div className="modal-actions">
               <button type="button" className="secondary-button" onClick={() => setShowModal(false)}>Cancel</button>
@@ -710,33 +678,6 @@ export function AppointmentsPage({ user, refreshKey, onChanged, notify }) {
               />
               <Field label="Date" type="date" required value={walkinForm.appointment_date} onChange={(v) => updateWalkin('appointment_date', v)} />
               <Field label="Time In / Start Time" type="time" required value={walkinForm.start_time} onChange={(v) => updateWalkin('start_time', v)} />
-            </div>
-
-            {/* Room Add-on checkbox in Walk-in modal */}
-            <div style={{
-              margin: '14px 0',
-              padding: '12px 14px',
-              borderRadius: '10px',
-              border: walkinForm.has_room ? '2px solid #881c2d' : '1px solid var(--border-color, #e0d5d5)',
-              background: walkinForm.has_room ? 'rgba(136, 28, 45, 0.05)' : 'transparent',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              cursor: 'pointer'
-            }} onClick={() => updateWalkin('has_room', !walkinForm.has_room)}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <DoorOpen size={20} color={walkinForm.has_room ? '#881c2d' : '#666'} />
-                <div>
-                  <strong style={{ fontSize: '0.92rem' }}>Avail Private Room (+₱100)</strong>
-                  <div style={{ fontSize: '0.78rem', color: '#777' }}>VIP Private room add-on for this walk-in customer</div>
-                </div>
-              </div>
-              <input
-                type="checkbox"
-                checked={walkinForm.has_room}
-                onChange={(e) => updateWalkin('has_room', e.target.checked)}
-                style={{ width: '18px', height: '18px', accentColor: '#881c2d' }}
-              />
             </div>
 
             <Field label="Notes / Requests (Optional)" type="textarea" value={walkinForm.notes} onChange={(v) => updateWalkin('notes', v)} placeholder="Special requests, preferences, etc." />

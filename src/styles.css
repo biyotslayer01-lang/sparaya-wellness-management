@@ -565,22 +565,22 @@ a {
   justify-content: center;
   align-items: center;
   gap: 9px;
-  border: 1px solid #7d1c2b;
+  border: 1px solid #1b3d2b;
   color: #ffffff;
-  background: linear-gradient(135deg, #8f2132 0%, #6f1624 100%);
+  background: linear-gradient(135deg, #234d38 0%, #2f6b4e 100%);
   border-radius: 9px;
   padding: 11px 18px;
   font-size: 13px;
   font-weight: 700;
-  box-shadow: 0 4px 14px rgba(111, 22, 36, 0.28);
+  box-shadow: 0 4px 14px rgba(35, 77, 56, 0.28);
   transition: all 0.18s ease;
   white-space: nowrap;
 }
 
 .primary-button:hover {
-  background: linear-gradient(135deg, #a3283a 0%, #7d1c2b 100%);
-  border-color: #a3283a;
-  box-shadow: 0 6px 18px rgba(111, 22, 36, 0.35);
+  background: linear-gradient(135deg, #2a5d44 0%, #39825e 100%);
+  border-color: #2f6b4e;
+  box-shadow: 0 6px 18px rgba(35, 77, 56, 0.35);
   transform: translateY(-1px);
 }
 
@@ -589,9 +589,9 @@ a {
   justify-content: center;
   align-items: center;
   gap: 8px;
-  border: 1px solid #e7d5d7;
+  border: 1px solid #d5e4d9;
   background: #ffffff;
-  color: #5c1b25;
+  color: #1f4b34;
   border-radius: 9px;
   padding: 10px 16px;
   font-size: 13px;
@@ -983,8 +983,8 @@ a {
 }
 
 .toolbar-search:focus-within {
-  border-color: #942234;
-  box-shadow: 0 0 0 3px rgba(148, 34, 52, 0.12);
+  border-color: #2f6b4e;
+  box-shadow: 0 0 0 3px rgba(47, 107, 78, 0.14);
 }
 
 .toolbar-search input {
@@ -1005,48 +1005,48 @@ a {
 
 /* DARK MODE TOOLBAR & SEARCH BOX */
 [data-theme='dark'] .table-toolbar {
-  background: #180f12 !important;
-  border-bottom: 1px solid #38242b !important;
+  background: #111e17 !important;
+  border-bottom: 1px solid #243d31 !important;
 }
 
 [data-theme='dark'] .toolbar-search {
-  background: #150e11 !important;
-  border: 1.5px solid #452833 !important;
-  color: #ffd54f !important;
+  background: #0f1c16 !important;
+  border: 1.5px solid #243d31 !important;
+  color: #86efac !important;
 }
 
 [data-theme='dark'] .toolbar-search:focus-within {
-  border-color: #ffd54f !important;
-  box-shadow: 0 0 0 3px rgba(255, 213, 79, 0.18) !important;
+  border-color: #86efac !important;
+  box-shadow: 0 0 0 3px rgba(134, 239, 172, 0.18) !important;
 }
 
 [data-theme='dark'] .toolbar-search svg {
-  color: #ffd54f !important;
+  color: #86efac !important;
 }
 
 [data-theme='dark'] .toolbar-search input {
   background: transparent !important;
-  color: #ffffff !important;
+  color: #f2f7f4 !important;
 }
 
 [data-theme='dark'] .toolbar-search input::placeholder {
-  color: #c9afb6 !important;
+  color: #9ab8a5 !important;
 }
 
 [data-theme='dark'] .filter-tabs button {
-  color: #d1b4bb !important;
+  color: #c8ded1 !important;
   background: transparent !important;
 }
 
 [data-theme='dark'] .filter-tabs button:hover {
-  color: #ffd54f !important;
-  background: #25161b !important;
+  color: #86efac !important;
+  background: #1a2e24 !important;
 }
 
 [data-theme='dark'] .filter-tabs button.selected {
   color: #ffffff !important;
-  background: #881c2d !important;
-  box-shadow: 0 2px 8px rgba(136, 28, 45, 0.4) !important;
+  background: linear-gradient(135deg, #234d38 0%, #2f6b4e 100%) !important;
+  box-shadow: 0 2px 8px rgba(35, 77, 56, 0.4) !important;
 }
 
 .table-scroll {
@@ -1237,44 +1237,44 @@ tbody tr:hover {
 
 [data-theme='dark'] .service-card,
 [data-theme='dark'] .therapist-card {
-  background: #1c0e12 !important;
-  border-color: #3d1b22 !important;
-  color: #fcf4f5 !important;
+  background: #13221b !important;
+  border-color: #243d31 !important;
+  color: #f2f7f4 !important;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
 }
 
 [data-theme='dark'] .service-card h3,
 [data-theme='dark'] .therapist-card h3 {
-  color: #fcf4f5 !important;
+  color: #f2f7f4 !important;
 }
 
 [data-theme='dark'] .service-card p,
 [data-theme='dark'] .therapist-card p {
-  color: #dbc2c6 !important;
+  color: #c8ded1 !important;
 }
 
 [data-theme='dark'] .service-card-foot strong,
 [data-theme='dark'] .therapist-card-bottom strong {
-  color: #ffd54f !important;
+  color: #86efac !important;
 }
 
 [data-theme='dark'] .service-card-foot span,
 [data-theme='dark'] .therapist-card-bottom span {
-  color: #bda0a5 !important;
+  color: #9ab8a5 !important;
 }
 
 [data-theme='dark'] .service-category {
-  color: #ffd54f !important;
+  color: #86efac !important;
 }
 
 [data-theme='dark'] .service-note {
-  background: #241116 !important;
-  border-color: #451b24 !important;
-  color: #dbc2c6 !important;
+  background: #1a2e24 !important;
+  border-color: #2e5241 !important;
+  color: #c8ded1 !important;
 }
 
 [data-theme='dark'] .service-note strong {
-  color: #ffd54f !important;
+  color: #86efac !important;
 }
 
 .therapist-card-top {
@@ -1606,21 +1606,21 @@ tbody tr:hover {
    ======================================================== */
 .service-card-interactive {
   background: var(--bg-card, #ffffff);
-  border: 1.5px solid var(--border-color, #ebd9dc);
-  box-shadow: var(--card-shadow, 0 10px 28px -5px rgba(84, 17, 29, 0.08));
+  border: 1.5px solid var(--border-color, #d8e5db);
+  box-shadow: var(--card-shadow, 0 10px 28px -5px rgba(35, 77, 56, 0.08));
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease !important;
   will-change: transform, box-shadow;
 }
 
 .service-card-interactive.selected {
-  border: 2px solid var(--brand-secondary, #8e2031) !important;
-  box-shadow: 0 18px 40px -6px rgba(142, 32, 49, 0.35), 0 0 0 1px var(--brand-secondary, #8e2031) !important;
+  border: 2px solid var(--brand-secondary, #2f6b4e) !important;
+  box-shadow: 0 18px 40px -6px rgba(47, 107, 78, 0.3), 0 0 0 1px var(--brand-secondary, #2f6b4e) !important;
 }
 
 .service-card-interactive:hover {
   transform: translateY(-8px) scale(1.018) !important;
-  box-shadow: 0 22px 42px -6px rgba(111, 22, 36, 0.22), 0 10px 20px -4px rgba(84, 17, 29, 0.12) !important;
-  border-color: var(--brand-secondary, #8e2031) !important;
+  box-shadow: 0 22px 42px -6px rgba(35, 77, 56, 0.2), 0 10px 20px -4px rgba(35, 77, 56, 0.1) !important;
+  border-color: var(--brand-secondary, #2f6b4e) !important;
 }
 
 .service-card-interactive:hover .service-card-img {
@@ -1654,8 +1654,8 @@ tbody tr:hover {
   font-size: 0.92rem;
   font-weight: 700;
   cursor: pointer;
-  background: var(--btn-card-bg, #fcf3f4);
-  color: var(--btn-card-color, #881c2d);
+  background: var(--btn-card-bg, #eaf3ed);
+  color: var(--btn-card-color, #234d38);
   transition: all 0.2s ease;
 }
 
@@ -1876,11 +1876,11 @@ tbody tr:hover {
 }
 
 [data-theme='dark'] .booking-intro h1 {
-  color: #ffffff !important;
+  color: #f2f7f4 !important;
 }
 
 [data-theme='dark'] .booking-intro p {
-  color: #dbc4c9 !important;
+  color: #c8ded1 !important;
 }
 
 [data-theme='dark'] .booking-detail > div,
@@ -1891,86 +1891,86 @@ tbody tr:hover {
 }
 
 [data-theme='dark'] .booking-detail strong {
-  color: #ffd54f !important;
+  color: #86efac !important;
 }
 
 [data-theme='dark'] .booking-detail span {
-  color: #ebd3d8 !important;
+  color: #c8ded1 !important;
 }
 
 [data-theme='dark'] .booking-detail a {
-  color: #ff9cb0 !important;
+  color: #86efac !important;
 }
 
 [data-theme='dark'] .booking-footer {
-  color: #c9afb6 !important;
-  border-top-color: #3b2c31 !important;
+  color: #9ab8a5 !important;
+  border-top-color: #243d31 !important;
 }
 
 [data-theme='dark'] table {
-  color: #fff4eb !important;
+  color: #f2f7f4 !important;
 }
 
 [data-theme='dark'] th {
-  background: #291e23 !important;
-  color: #ffd54f !important;
-  border-color: #3d2c33 !important;
+  background: #1a2e24 !important;
+  color: #86efac !important;
+  border-color: #2e5241 !important;
 }
 
 [data-theme='dark'] td {
-  border-color: #302227 !important;
-  color: #ebd3d8 !important;
+  border-color: #1c3227 !important;
+  color: #c8ded1 !important;
 }
 
 [data-theme='dark'] tr:hover td {
-  background: #2d1f25 !important;
+  background: #182c22 !important;
 }
 
 [data-theme='dark'] .stat-card {
-  background: #201a1c !important;
-  border-color: #3b2c31 !important;
+  background: #13221b !important;
+  border-color: #243d31 !important;
 }
 
 [data-theme='dark'] .stat-value {
-  color: #ffd54f !important;
+  color: #86efac !important;
 }
 
 [data-theme='dark'] .stat-title {
-  color: #d8c2c7 !important;
+  color: #c8ded1 !important;
 }
 
 [data-theme='dark'] .primary-button {
-  background: linear-gradient(135deg, #a62b3e 0%, #751424 100%) !important;
+  background: linear-gradient(135deg, #234d38 0%, #2f6b4e 100%) !important;
   color: #ffffff !important;
-  box-shadow: 0 6px 20px rgba(166, 43, 62, 0.4) !important;
+  box-shadow: 0 6px 20px rgba(35, 77, 56, 0.4) !important;
 }
 
 [data-theme='dark'] .primary-button:hover {
-  background: linear-gradient(135deg, #ba3247 0%, #8c192c 100%) !important;
+  background: linear-gradient(135deg, #2a5d44 0%, #39825e 100%) !important;
 }
 
 [data-theme='dark'] .secondary-button {
-  background: #2e2025 !important;
-  border-color: #4a3239 !important;
-  color: #ffc2cd !important;
+  background: #1a2e24 !important;
+  border-color: #2e5241 !important;
+  color: #c8ded1 !important;
 }
 
 [data-theme='dark'] .secondary-button:hover {
-  background: #3d2830 !important;
+  background: #244234 !important;
 }
 
 [data-theme='dark'] .booking-note {
-  background: #241b1f !important;
-  border-color: #402c34 !important;
-  color: #ebd3d8 !important;
+  background: #1a2e24 !important;
+  border-color: #2e5241 !important;
+  color: #c8ded1 !important;
 }
 
 [data-theme='dark'] .login-card-head h1 {
-  color: #ffffff !important;
+  color: #f2f7f4 !important;
 }
 
 [data-theme='dark'] .login-card-head p {
-  color: #d8c2c7 !important;
+  color: #c8ded1 !important;
 }
 
 
@@ -1989,26 +1989,26 @@ tbody tr:hover {
 }
 
 .hours-notice-banner.invalid {
-  background: linear-gradient(135deg, #fff5f5 0%, #feedee 100%);
-  border: 1.5px solid #e57373;
-  color: #8e1b24;
-  box-shadow: 0 4px 14px rgba(211, 47, 47, 0.12);
+  background: linear-gradient(135deg, #f1f6f2 0%, #eaf3ed 100%);
+  border: 1.5px solid #2f6b4e;
+  color: #183324;
+  box-shadow: 0 4px 14px rgba(35, 77, 56, 0.12);
 }
 
 .hours-valid-badge {
-  background: #faf3f0;
-  border: 1px solid #f0e0db;
-  color: #6d4c41;
+  background: #f1f6f2;
+  border: 1px solid #d8e5db;
+  color: #234d38;
 }
 
 [data-theme='dark'] .hours-valid-badge {
-  background: #25181e !important;
-  border: 1px solid #4a2834 !important;
-  color: #fce4e8 !important;
+  background: #1a2e24 !important;
+  border: 1px solid #2e5241 !important;
+  color: #c8ded1 !important;
 }
 
 [data-theme='dark'] .hours-valid-badge strong {
-  color: #ffd54f !important;
+  color: #86efac !important;
 }
 
 
@@ -2585,7 +2585,7 @@ tbody tr:hover {
   font-weight: 800;
   display: block;
   margin-bottom: 4px;
-  color: #4a0d18;
+  color: #183324;
   letter-spacing: -0.01em;
 }
 
@@ -2597,21 +2597,21 @@ tbody tr:hover {
 }
 
 .booking-detail-link {
-  color: #932233;
+  color: #2f6b4e;
 }
 
 .booking-phone-link {
-  color: #8b1e2e;
+  color: #234d38;
 }
 
 .booking-transpo-note {
-  color: #7a5a60;
+  color: #5e7a6a;
 }
 
 .contact-item {
   margin-top: 6px;
   padding-top: 16px !important;
-  border-top: 1px dashed rgba(212, 175, 55, 0.35) !important;
+  border-top: 1px dashed rgba(194, 157, 89, 0.35) !important;
 }
 
 /* DARK MODE FLOATING ACCENTS */
@@ -2622,35 +2622,35 @@ tbody tr:hover {
 }
 
 [data-theme='dark'] .booking-detail-item strong {
-  color: #ffd54f !important;
-  text-shadow: 0 1px 12px rgba(255, 213, 79, 0.25);
+  color: #86efac !important;
+  text-shadow: 0 1px 12px rgba(134, 239, 172, 0.2);
 }
 
 [data-theme='dark'] .booking-detail-item span {
-  color: #f7eaed !important;
+  color: #f2f7f4 !important;
   font-weight: 500;
 }
 
 [data-theme='dark'] .booking-detail-item svg,
 [data-theme='dark'] .map-pin-icon {
-  color: #ffd54f !important;
+  color: #86efac !important;
 }
 
 [data-theme='dark'] .booking-detail-link {
-  color: #ff9cb0 !important;
+  color: #86efac !important;
 }
 
 [data-theme='dark'] .booking-phone-link {
-  color: #ff708f !important;
-  text-shadow: 0 2px 10px rgba(255, 112, 143, 0.3);
+  color: #4ade80 !important;
+  text-shadow: 0 2px 10px rgba(74, 222, 128, 0.25);
 }
 
 [data-theme='dark'] .booking-transpo-note {
-  color: #d1b4bb !important;
+  color: #c8ded1 !important;
 }
 
 [data-theme='dark'] .contact-item {
-  border-top: 1px dashed rgba(255, 213, 79, 0.3) !important;
+  border-top: 1px dashed rgba(134, 239, 172, 0.3) !important;
 }
 
 
@@ -2993,7 +2993,7 @@ tbody tr:hover {
     inset: 0;
     z-index: 25;
     border: 0;
-    background: rgba(43, 8, 14, 0.55);
+    background: rgba(13, 23, 18, 0.65);
     backdrop-filter: blur(4px);
   }
   .main-area {
@@ -3187,7 +3187,7 @@ tbody tr:hover {
   }
 }
 
-/* UNIVERSAL DARK MODE ENFORCEMENT - ZERO HARSH WHITE SURFACES */
+/* UNIVERSAL DARK MODE ENFORCEMENT - BOTANICAL GREEN, ZERO RED OR HARSH WHITE SURFACES */
 [data-theme='dark'] .card,
 [data-theme='dark'] .panel,
 [data-theme='dark'] .service-card,
@@ -3206,36 +3206,36 @@ tbody tr:hover {
 [data-theme='dark'] .summary-strip,
 [data-theme='dark'] .view-toggle-bar,
 [data-theme='dark'] .service-note {
-  background-color: #1c0e12 !important;
-  color: #fcf4f5 !important;
-  border-color: #3d1b22 !important;
+  background-color: #13221b !important;
+  color: #f2f7f4 !important;
+  border-color: #243d31 !important;
 }
 
 [data-theme='dark'] input,
 [data-theme='dark'] select,
 [data-theme='dark'] textarea {
-  background-color: #261318 !important;
-  color: #ffffff !important;
-  border-color: #4a2129 !important;
+  background-color: #0f1c16 !important;
+  color: #f2f7f4 !important;
+  border-color: #243d31 !important;
 }
 
 [data-theme='dark'] .table-select {
-  background-color: #261318 !important;
-  color: #ffffff !important;
-  border-color: #4a2129 !important;
+  background-color: #0f1c16 !important;
+  color: #f2f7f4 !important;
+  border-color: #243d31 !important;
 }
 
 [data-theme='dark'] .cell-primary {
-  color: #fcf4f5 !important;
+  color: #f2f7f4 !important;
 }
 
 [data-theme='dark'] .cell-muted {
-  color: #bda0a5 !important;
+  color: #9ab8a5 !important;
 }
 
 [data-theme='dark'] .service-icon {
-  background: #2d1419 !important;
-  color: #ffd54f !important;
+  background: #1a2e24 !important;
+  color: #86efac !important;
 }
 
 [data-theme='dark'] .service-tone-0,
@@ -3243,8 +3243,8 @@ tbody tr:hover {
 [data-theme='dark'] .service-tone-2,
 [data-theme='dark'] .service-tone-3,
 [data-theme='dark'] .service-tone-4 {
-  background: #2d1419 !important;
-  color: #ffd54f !important;
+  background: #1a2e24 !important;
+  color: #86efac !important;
 }
 
 [data-theme='dark'] .avatar-tone-0,
@@ -3252,8 +3252,8 @@ tbody tr:hover {
 [data-theme='dark'] .avatar-tone-2,
 [data-theme='dark'] .avatar-tone-3,
 [data-theme='dark'] .avatar-tone-4 {
-  background: #2d1419 !important;
-  color: #ffd54f !important;
+  background: #1a2e24 !important;
+  color: #86efac !important;
 }
 
 /* FLASHING PROMINENT LOGIN ERROR ALERT */

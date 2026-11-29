@@ -124,8 +124,8 @@ export function ServicesPage({ refreshKey, onChanged, notify }) {
                   alt={s.name}
                   style={{ width: 'calc(100% + 32px)', height: '100%', objectFit: 'cover', display: 'block' }}
                 />
-                <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(30,10,14,0.85) 0%, rgba(30,10,14,0.1) 60%, transparent 100%)' }} />
-                <span style={{ position: 'absolute', bottom: '10px', left: '12px', background: 'rgba(136,28,45,0.88)', color: '#fff', fontSize: '0.72rem', fontWeight: 800, padding: '3px 8px', borderRadius: '6px', letterSpacing: '0.04em' }}>
+                <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(17,39,28,0.85) 0%, rgba(17,39,28,0.1) 60%, transparent 100%)' }} />
+                <span style={{ position: 'absolute', bottom: '10px', left: '12px', background: 'rgba(35,77,56,0.9)', color: '#fff', fontSize: '0.72rem', fontWeight: 800, padding: '3px 8px', borderRadius: '6px', letterSpacing: '0.04em' }}>
                   {s.active ? 'BRANCH SERVICE' : 'HIDDEN'}
                 </span>
                 <button

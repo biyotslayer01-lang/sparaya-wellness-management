@@ -141,7 +141,7 @@ function App() {
           <PageRenderer page={page} user={user} refreshKey={refreshKey} onChanged={changed} notify={notify} setPage={navigate} />
         </div>
         <footer className="app-footer">
-          <span>© {new Date().getFullYear()} WJ Wellness Spa</span>
+          <span>© {new Date().getFullYear()} SPARAYA Wellness and Beauty Center</span>
           <span><ShieldCheck size={13} /> Secure management workspace</span>
         </footer>
       </main>
@@ -155,8 +155,8 @@ function App() {
           onClose={() => setShowSignoutModal(false)}
         >
           <div style={{ padding: '8px 0 6px' }}>
-            <p style={{ color: '#5a4247', fontSize: '0.98rem', lineHeight: 1.5, margin: '0 0 20px' }}>
-              You will be signed out from your current staff session and returned to the WJ Wellness Spa sign-in screen.
+            <p style={{ color: 'var(--text-secondary, #3b5747)', fontSize: '0.98rem', lineHeight: 1.5, margin: '0 0 20px' }}>
+              You will be signed out from your current staff session and returned to the SPARAYA Wellness and Beauty Center sign-in screen.
             </p>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
               <button
@@ -174,7 +174,7 @@ function App() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '8px',
-                  background: 'linear-gradient(135deg, #a4283b 0%, #7b1826 100%)',
+                  background: 'linear-gradient(135deg, #234d38 0%, #2f6b4e 100%)',
                   color: '#ffffff',
                   border: 'none',
                   borderRadius: '10px',
@@ -182,7 +182,7 @@ function App() {
                   fontSize: '0.92rem',
                   fontWeight: 700,
                   cursor: 'pointer',
-                  boxShadow: '0 4px 14px rgba(123, 24, 38, 0.35)'
+                  boxShadow: '0 4px 14px rgba(35, 77, 56, 0.35)'
                 }}
               >
                 <LogOut size={16} /> Yes, Sign out

@@ -78,14 +78,14 @@ export function TherapistsPage({ user, refreshKey, onChanged, notify }) {
 
   const renderTherapistCard = (t, i) => (
     <div className={`therapist-card ${!t.active ? 'inactive-card' : ''} ${t.is_absent ? 'absent-therapist-card' : ''}`} key={t.id} style={{
-      border: t.is_absent ? '1.5px solid #e53935' : (t.gender === 'male' ? '1.5px solid rgba(27, 94, 140, 0.25)' : '1.5px solid rgba(136, 28, 45, 0.25)'),
+      border: t.is_absent ? '1.5px solid #e53935' : (t.gender === 'male' ? '1.5px solid rgba(27, 94, 140, 0.25)' : '1.5px solid rgba(47, 107, 78, 0.3)'),
       position: 'relative',
-      background: t.is_absent ? 'rgba(229, 57, 53, 0.03)' : 'var(--card-bg, #ffffff)'
+      background: t.is_absent ? 'rgba(229, 57, 53, 0.03)' : 'var(--bg-card, #ffffff)'
     }}>
       <div className="therapist-card-top">
         <div className={`therapist-avatar avatar-tone-${i % 5}`} style={{
-          background: t.gender === 'male' ? 'rgba(27, 94, 140, 0.12)' : 'rgba(136, 28, 45, 0.12)',
-          color: t.gender === 'male' ? '#1b5e8c' : '#881c2d'
+          background: t.gender === 'male' ? 'rgba(27, 94, 140, 0.12)' : 'rgba(47, 107, 78, 0.14)',
+          color: t.gender === 'male' ? '#1b5e8c' : '#2f6b4e'
         }}>
           <UserRound size={24} />
         </div>

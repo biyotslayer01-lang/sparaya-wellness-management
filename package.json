@@ -1,8 +1,8 @@
 {
-  "name": "2hands-spa-management-system",
+  "name": "sparaya-wellness-management-system",
   "version": "1.0.0",
   "private": true,
-  "description": "Web-Based Spa and Massage Management System for 2 Hands Massage & Wellness",
+  "description": "Web-Based Spa and Beauty Center Management System for SPARAYA Wellness and Beauty Center",
   "engines": {
     "node": ">=20.0.0"
   },

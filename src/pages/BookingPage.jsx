@@ -72,7 +72,6 @@ const CATEGORIES = [
 
 export function BookingPage({ notify }) {
   const { data: serviceData, loading: servicesLoading } = useApiData('/api/public/services', 0);
-  const { data: therapistData } = useApiData('/api/public/therapists', 0);
   const [selectedCategory, setSelectedCategory] = useState('All Rituals');
   
   const [form, setForm] = useState({
@@ -80,8 +79,6 @@ export function BookingPage({ notify }) {
     phone: '',
     email: '',
     service_id: '',
-    therapist_id: '',
-    has_room: false,
     appointment_date: todayString(),
     start_time: '14:00',
     notes: ''
@@ -90,7 +87,6 @@ export function BookingPage({ notify }) {
   const [complete, setComplete] = useState(false);
 
   const services = serviceData?.services || [];
-  const therapists = therapistData?.therapists || [];
 
   const update = (key, value) => setForm((old) => ({ ...old, [key]: value }));
 
@@ -112,8 +108,7 @@ export function BookingPage({ notify }) {
 
   const selectedService = services.find((s) => String(s.id) === String(form.service_id));
   const servicePrice = Number(selectedService?.price || 0);
-  const roomPrice = form.has_room ? 100 : 0;
-  const estimatedTotal = servicePrice + roomPrice;
+  const estimatedTotal = servicePrice;
   const estimatedDuration = selectedService?.duration_minutes || 60;
 
   // Filter services by category
@@ -451,7 +446,7 @@ export function BookingPage({ notify }) {
                 Pick Date &amp; Time
               </h3>
               <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary, #3b5747)', lineHeight: 1.5, margin: 0 }}>
-                Select your preferred appointment date and schedule. You can even choose your favorite certified therapist.
+                Select your preferred appointment date and time slot that fits your schedule best.
               </p>
             </div>
 
@@ -653,8 +648,6 @@ export function BookingPage({ notify }) {
                       phone: '',
                       email: '',
                       service_id: '',
-                      therapist_id: '',
-                      has_room: false,
                       appointment_date: todayString(),
                       start_time: '14:00',
                       notes: ''
@@ -678,8 +671,8 @@ export function BookingPage({ notify }) {
                 
                 {/* Selected Service Highlight Box */}
                 <div style={{
-                  background: selectedService ? '#eef6f1' : '#f9faf9',
-                  border: selectedService ? '1.5px solid #a7d4ba' : '1px dashed #d8e5db',
+                  background: 'var(--bg-card-alt, #f1f6f2)',
+                  border: selectedService ? '1.5px solid var(--brand-secondary, #2f6b4e)' : '1px dashed var(--border-color, #d8e5db)',
                   borderRadius: '16px',
                   padding: '18px 20px',
                   marginBottom: '26px',
@@ -690,15 +683,15 @@ export function BookingPage({ notify }) {
                   gap: '12px'
                 }}>
                   <div>
-                    <span style={{ fontSize: '0.8rem', color: '#3b5747', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-muted, #5e7a6a)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                       Selected Treatment
                     </span>
-                    <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#1b3d2b', marginTop: '2px' }}>
+                    <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--brand-primary, #234d38)', marginTop: '2px' }}>
                       {selectedService ? selectedService.name : 'No treatment selected yet'}
                     </div>
                     {selectedService && (
-                      <div style={{ fontSize: '0.85rem', color: '#3b5747', marginTop: '2px' }}>
-                        {selectedService.duration_minutes} Minutes · Base Rate: {money(selectedService.price)}
+                      <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary, #3b5747)', marginTop: '2px' }}>
+                        {selectedService.duration_minutes} Minutes · Rate: {money(selectedService.price)}
                       </div>
                     )}
                   </div>
@@ -707,7 +700,7 @@ export function BookingPage({ notify }) {
                     <button
                       type="button"
                       onClick={(e) => scrollToSection(e, 'services-menu')}
-                      style={{ background: 'transparent', border: 'none', color: '#2f6b4e', fontWeight: 800, fontSize: '0.88rem', cursor: 'pointer' }}
+                      style={{ background: 'transparent', border: 'none', color: 'var(--brand-secondary, #2f6b4e)', fontWeight: 800, fontSize: '0.88rem', cursor: 'pointer' }}
                     >
                       Choose from Menu ➔
                     </button>
@@ -747,7 +740,7 @@ export function BookingPage({ notify }) {
                   {/* Service Dropdown */}
                   <div>
                     <label className="field-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                      Treatment / Ritual <span style={{ color: '#e11d48' }}>*</span>
+                      Treatment / Ritual <span style={{ color: 'var(--brand-secondary, #2f6b4e)' }}>*</span>
                     </label>
                     <select
                       value={form.service_id}
@@ -757,10 +750,10 @@ export function BookingPage({ notify }) {
                         width: '100%',
                         height: '46px',
                         borderRadius: '10px',
-                        border: '1.5px solid var(--border-color, #243d31)',
+                        border: '1.5px solid var(--border-color, #d8e5db)',
                         padding: '0 12px',
-                        background: 'var(--bg-card, #13221b)',
-                        color: 'var(--text-primary, #f2f7f4)',
+                        background: 'var(--bg-card, #ffffff)',
+                        color: 'var(--text-primary)',
                         fontSize: '0.92rem',
                         fontWeight: 600,
                         outline: 'none'
@@ -776,7 +769,7 @@ export function BookingPage({ notify }) {
                   </div>
                 </div>
 
-                <div className="form-grid three" style={{ marginBottom: '20px' }}>
+                <div className="form-grid two" style={{ marginBottom: '20px' }}>
                   <Field
                     label="Appointment Date"
                     type="date"
@@ -792,63 +785,6 @@ export function BookingPage({ notify }) {
                     value={form.start_time}
                     onChange={(v) => update('start_time', v)}
                     hint="Operating Hours: 8:00 AM – 11:00 PM"
-                  />
-
-                  <div>
-                    <label className="field-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                      Preferred Therapist
-                    </label>
-                    <select
-                      value={form.therapist_id}
-                      onChange={(e) => update('therapist_id', e.target.value)}
-                      style={{
-                        width: '100%',
-                        height: '46px',
-                        borderRadius: '10px',
-                        border: '1.5px solid var(--border-color, #243d31)',
-                        padding: '0 12px',
-                        background: 'var(--bg-card, #13221b)',
-                        color: 'var(--text-primary, #f2f7f4)',
-                        fontSize: '0.92rem',
-                        fontWeight: 600,
-                        outline: 'none'
-                      }}
-                    >
-                      <option value="">Any Available Certified Therapist</option>
-                      {therapists.map((t) => (
-                        <option key={t.id} value={t.id}>
-                          {t.name} ({t.gender})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                {/* Private Room Add-on Toggle */}
-                <div style={{
-                  background: 'var(--bg-card-alt, #1a2e24)',
-                  border: '1.5px solid var(--border-color, #243d31)',
-                  borderRadius: '14px',
-                  padding: '16px 20px',
-                  marginBottom: '24px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '12px'
-                }}>
-                  <div>
-                    <strong style={{ fontSize: '0.96rem', color: 'var(--brand-primary, #86efac)', display: 'block' }}>
-                      Upgrade to Private Suite Room (+₱100)
-                    </strong>
-                    <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary, #c8ded1)' }}>
-                      Exclusive quiet room with dimmed ambient lighting and dedicated acoustic privacy.
-                    </span>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={form.has_room}
-                    onChange={(e) => update('has_room', e.target.checked)}
-                    style={{ width: '22px', height: '22px', cursor: 'pointer', accentColor: '#2f6b4e' }}
                   />
                 </div>
 
@@ -1029,8 +965,8 @@ export function BookingPage({ notify }) {
           
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
-              <div style={{ width: '38px', height: '38px', borderRadius: '50%', background: '#2f6b4e', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ffffff' }}>
-                <Leaf size={20} />
+              <div style={{ width: '44px', height: '44px', borderRadius: '50%', background: '#123225', border: '1.5px solid #86efac', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                <img src="/sparaya-logo.jpg" alt="SPARAYA" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
               </div>
               <span style={{ fontFamily: 'Georgia, serif', fontSize: '1.4rem', fontWeight: 800, color: '#ffffff', letterSpacing: '0.04em' }}>
                 SPARAYA
