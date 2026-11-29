@@ -946,9 +946,25 @@ export function BookingPage({ notify }) {
             <div>
               <strong>Opening Hours:</strong> 8:00 AM – 11:00 PM Daily (Early Bird Promos until 3:00 PM)
             </div>
-            <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-              <span>Facebook: <strong>Sparaya Wellness and Beauty Center</strong></span>
-              <span>Instagram: <strong>@sparaya.official</strong></span>
+            <div style={{ display: 'flex', gap: '18px', alignItems: 'center', flexWrap: 'wrap' }}>
+              <a
+                href="https://www.facebook.com/search/top?q=Sparaya%20Wellness%20and%20Beauty%20Center"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', textDecoration: 'none', color: 'inherit' }}
+              >
+                <img src="/icon-fb.png" alt="Facebook" style={{ width: '22px', height: '22px', borderRadius: '50%', objectFit: 'cover', display: 'block' }} />
+                <span>Facebook: <strong>Sparaya Wellness and Beauty Center</strong></span>
+              </a>
+              <a
+                href="https://www.instagram.com/sparaya.official"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', textDecoration: 'none', color: 'inherit' }}
+              >
+                <img src="/icon-ig.jpg" alt="Instagram" style={{ width: '22px', height: '22px', borderRadius: '6px', objectFit: 'cover', display: 'block' }} />
+                <span>Instagram: <strong>@sparaya.official</strong></span>
+              </a>
             </div>
           </div>
         </div>
@@ -980,9 +996,29 @@ export function BookingPage({ notify }) {
             <p style={{ fontSize: '0.88rem', margin: '0 0 6px' }}>
               📞 Hotline: <a href="tel:09324324742" style={{ color: '#86efac', textDecoration: 'none', fontWeight: 700 }}>0932 432 4742</a>
             </p>
-            <p style={{ fontSize: '0.88rem', margin: 0 }}>
+            <p style={{ fontSize: '0.88rem', margin: '0 0 12px' }}>
               ⏰ Daily Sessions: 8:00 AM – 11:00 PM
             </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.86rem' }}>
+              <a
+                href="https://www.facebook.com/search/top?q=Sparaya%20Wellness%20and%20Beauty%20Center"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: '#c8ded1', textDecoration: 'none' }}
+              >
+                <img src="/icon-fb.png" alt="Facebook" style={{ width: '20px', height: '20px', borderRadius: '50%', objectFit: 'cover', display: 'block' }} />
+                <span><strong style={{ color: '#ffffff' }}>Sparaya Wellness and Beauty Center</strong></span>
+              </a>
+              <a
+                href="https://www.instagram.com/sparaya.official"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: '#c8ded1', textDecoration: 'none' }}
+              >
+                <img src="/icon-ig.jpg" alt="Instagram" style={{ width: '20px', height: '20px', borderRadius: '5px', objectFit: 'cover', display: 'block' }} />
+                <span><strong style={{ color: '#ffffff' }}>@sparaya.official</strong></span>
+              </a>
+            </div>
           </div>
 
           <div>
