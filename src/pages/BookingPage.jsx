@@ -169,102 +169,106 @@ export function BookingPage({ notify }) {
     <div className="sparaya-booking-page" style={{ minHeight: '100vh', background: 'var(--bg-body, #f8faf8)', color: 'var(--text-primary, #183324)' }}>
       
       {/* 1. TOP ANNOUNCEMENT BANNER */}
-      <div style={{ background: 'linear-gradient(90deg, #1b3d2b 0%, #2f6b4e 100%)', color: '#e8f5ec', padding: '10px 16px', fontSize: '0.86rem', textAlign: 'center', fontWeight: 600, letterSpacing: '0.03em', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', flexWrap: 'wrap' }}>
-        <span>🌿 <strong>EARLY BIRD PROMO:</strong> Signature Tranquility Massage starting at only ₱149 (8:00 AM – 10:00 AM)</span>
-        <button type="button" onClick={(e) => scrollToSection(e, 'services-menu')} style={{ background: 'transparent', border: 'none', color: '#fde047', textDecoration: 'underline', fontWeight: 700, marginLeft: '6px', cursor: 'pointer', fontSize: '0.86rem' }}>View Promos ➔</button>
+      <div className="sparaya-top-banner" style={{ background: 'linear-gradient(90deg, #1b3d2b 0%, #2f6b4e 100%)', color: '#e8f5ec', padding: '10px 14px', fontSize: '0.84rem', textAlign: 'center', fontWeight: 600, letterSpacing: '0.02em', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', flexWrap: 'wrap' }}>
+        <span>🌿 <strong>EARLY BIRD PROMO:</strong> Signature Tranquility Massage from ₱149 (8–10 AM)</span>
+        <button type="button" onClick={(e) => scrollToSection(e, 'services-menu')} style={{ background: 'transparent', border: 'none', color: '#fde047', textDecoration: 'underline', fontWeight: 700, cursor: 'pointer', fontSize: '0.84rem', padding: 0 }}>View Promos ➔</button>
       </div>
 
       {/* 2. NAVIGATION BAR */}
-      <nav style={{ background: 'var(--bg-card, #ffffff)', borderBottom: '1px solid var(--border-color, #d8e5db)', position: 'sticky', top: 0, zIndex: 100, backdropFilter: 'blur(10px)', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
-        <div style={{ maxWidth: '1240px', margin: '0 auto', padding: '14px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
+      <nav className="sparaya-navbar" style={{ background: 'var(--bg-card, #ffffff)', borderBottom: '1px solid var(--border-color, #d8e5db)', position: 'sticky', top: 0, zIndex: 100, backdropFilter: 'blur(10px)', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
+        <div className="sparaya-nav-inner" style={{ maxWidth: '1240px', margin: '0 auto', padding: '12px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
           
           {/* Logo & Brand Identity */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', cursor: 'pointer' }} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-            <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: '#132e22', border: '1.5px solid #86efac', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', boxShadow: '0 4px 12px rgba(35,77,56,0.25)' }}>
+          <div className="sparaya-nav-brand" style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', minWidth: 0 }} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+            <div className="sparaya-nav-logo" style={{ width: '44px', height: '44px', flexShrink: 0, borderRadius: '50%', background: '#132e22', border: '1.5px solid #86efac', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', boxShadow: '0 4px 12px rgba(35,77,56,0.25)' }}>
               <img src="/sparaya-logo.jpg" alt="SPARAYA" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             </div>
-            <div>
-              <div style={{ fontFamily: 'Georgia, serif', fontSize: '1.45rem', fontWeight: 800, color: 'var(--brand-primary, #234d38)', letterSpacing: '0.04em', lineHeight: 1.1 }}>
+            <div style={{ minWidth: 0 }}>
+              <div className="sparaya-nav-title" style={{ fontFamily: 'Georgia, serif', fontSize: '1.35rem', fontWeight: 800, color: 'var(--brand-primary, #234d38)', letterSpacing: '0.04em', lineHeight: 1.1 }}>
                 SPARAYA
               </div>
-              <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--brand-secondary, #2f6b4e)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-                Wellness and Beauty Center
+              <div className="sparaya-nav-brand-sub" style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--brand-secondary, #2f6b4e)', letterSpacing: '0.06em', textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                Wellness &amp; Beauty Center
               </div>
             </div>
           </div>
 
           {/* Quick Nav Links & Actions */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <div className="sparaya-nav-actions" style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+            <div className="sparaya-nav-desktop-links" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <button
+                type="button"
+                onClick={(e) => scrollToSection(e, 'services-menu')}
+                className="nav-menu-link"
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: 'var(--text-secondary, #3b5747)',
+                  fontWeight: 700,
+                  fontSize: '0.94rem',
+                  padding: '8px 14px',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s ease'
+                }}
+              >
+                Treatments
+              </button>
+              <button
+                type="button"
+                onClick={(e) => scrollToSection(e, 'how-it-works')}
+                className="nav-menu-link"
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: 'var(--text-secondary, #3b5747)',
+                  fontWeight: 700,
+                  fontSize: '0.94rem',
+                  padding: '8px 14px',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s ease'
+                }}
+              >
+                How It Works
+              </button>
+              <button
+                type="button"
+                onClick={(e) => scrollToSection(e, 'branch-location')}
+                className="nav-menu-link"
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: 'var(--text-secondary, #3b5747)',
+                  fontWeight: 700,
+                  fontSize: '0.94rem',
+                  padding: '8px 14px',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s ease'
+                }}
+              >
+                Location
+              </button>
+            </div>
             <button
               type="button"
-              onClick={(e) => scrollToSection(e, 'services-menu')}
-              className="nav-menu-link"
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--text-secondary, #3b5747)',
-                fontWeight: 700,
-                fontSize: '0.94rem',
-                padding: '8px 14px',
-                borderRadius: '8px',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease'
-              }}
-            >
-              Treatments
-            </button>
-            <button
-              type="button"
-              onClick={(e) => scrollToSection(e, 'how-it-works')}
-              className="nav-menu-link"
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--text-secondary, #3b5747)',
-                fontWeight: 700,
-                fontSize: '0.94rem',
-                padding: '8px 14px',
-                borderRadius: '8px',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease'
-              }}
-            >
-              How It Works
-            </button>
-            <button
-              type="button"
-              onClick={(e) => scrollToSection(e, 'branch-location')}
-              className="nav-menu-link"
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--text-secondary, #3b5747)',
-                fontWeight: 700,
-                fontSize: '0.94rem',
-                padding: '8px 14px',
-                borderRadius: '8px',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease'
-              }}
-            >
-              Location
-            </button>
-            <button
-              type="button"
+              className="sparaya-nav-book-btn"
               onClick={(e) => scrollToSection(e, 'reservation-section')}
               style={{
                 background: 'linear-gradient(135deg, #234d38 0%, #2f6b4e 100%)',
                 color: '#ffffff',
                 border: 'none',
-                padding: '10px 22px',
+                padding: '9px 18px',
                 borderRadius: '12px',
                 fontWeight: 800,
-                fontSize: '0.92rem',
+                fontSize: '0.9rem',
                 cursor: 'pointer',
                 boxShadow: '0 4px 14px rgba(35,77,56,0.3)',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '8px',
+                gap: '6px',
+                whiteSpace: 'nowrap',
                 transition: 'all 0.2s ease'
               }}
             >
@@ -273,11 +277,18 @@ export function BookingPage({ notify }) {
             <ThemeToggle />
           </div>
         </div>
+
+        {/* Mobile Quick Jump Sub-Nav (shown only on mobile <= 860px) */}
+        <div className="sparaya-mobile-subnav">
+          <button type="button" onClick={(e) => scrollToSection(e, 'services-menu')}>Treatments</button>
+          <button type="button" onClick={(e) => scrollToSection(e, 'how-it-works')}>How It Works</button>
+          <button type="button" onClick={(e) => scrollToSection(e, 'branch-location')}>Location</button>
+        </div>
       </nav>
 
       {/* 3. HERO SECTION (Inspired by massagebyy.me aesthetic, customized for SPARAYA) */}
-      <section style={{ position: 'relative', overflow: 'hidden', padding: '70px 20px 80px', background: 'radial-gradient(circle at 80% 20%, rgba(91,155,119,0.12) 0%, transparent 60%), linear-gradient(180deg, var(--bg-card-alt, #f1f6f2) 0%, var(--bg-body, #f8faf8) 100%)' }}>
-        <div style={{ maxWidth: '1240px', margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '40px', alignItems: 'center' }}>
+      <section className="sparaya-hero-section" style={{ position: 'relative', overflow: 'hidden', padding: '64px 20px 72px', background: 'radial-gradient(circle at 80% 20%, rgba(91,155,119,0.12) 0%, transparent 60%), linear-gradient(180deg, var(--bg-card-alt, #f1f6f2) 0%, var(--bg-body, #f8faf8) 100%)' }}>
+        <div className="sparaya-hero-grid" style={{ maxWidth: '1240px', margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '36px', alignItems: 'center' }}>
           
           {/* Left Column: Copy & Value Proposition */}
           <div>
@@ -294,7 +305,7 @@ export function BookingPage({ notify }) {
               From rejuvenating <strong>Signature Tranquility Massages</strong> and authentic <strong>Japanese Headspa</strong> rituals, to skin-refining facials and lash artistry. Reserve your serene escape in minutes.
             </p>
 
-            <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', marginBottom: '35px' }}>
+            <div className="sparaya-hero-cta" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '28px' }}>
               <button 
                 type="button"
                 onClick={(e) => scrollToSection(e, 'reservation-section')} 
@@ -362,6 +373,7 @@ export function BookingPage({ notify }) {
               <img 
                 src="/samples/massage-signature.jpg" 
                 alt="Sparaya Wellness and Beauty Center" 
+                className="sparaya-hero-img"
                 style={{ width: '100%', height: '390px', objectFit: 'cover', display: 'block' }}
               />
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(19,48,34,0.92) 0%, rgba(19,48,34,0.2) 60%, transparent 100%)' }} />
@@ -386,13 +398,13 @@ export function BookingPage({ notify }) {
             </div>
 
             {/* Floating Badge (Reflexology / Rates) */}
-            <div style={{
+            <div className="sparaya-hero-float-badge" style={{
               position: 'absolute',
-              bottom: '-20px',
-              right: '-12px',
+              bottom: '-18px',
+              right: '12px',
               background: 'var(--bg-card, #ffffff)',
               border: '1.5px solid var(--border-color, #d8e5db)',
-              padding: '14px 18px',
+              padding: '12px 16px',
               borderRadius: '18px',
               boxShadow: '0 12px 30px rgba(0,0,0,0.12)',
               display: 'flex',
@@ -481,7 +493,7 @@ export function BookingPage({ notify }) {
           </p>
 
           {/* Interactive Category Pills */}
-          <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '8px', marginTop: '24px' }}>
+          <div className="sparaya-category-pills" style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '8px', marginTop: '24px' }}>
             {CATEGORIES.map((cat) => (
               <button
                 key={cat}
@@ -496,6 +508,8 @@ export function BookingPage({ notify }) {
                   fontSize: '0.88rem',
                   fontWeight: 700,
                   cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
                   transition: 'all 0.2s ease',
                   boxShadow: selectedCategory === cat ? '0 4px 12px rgba(35,77,56,0.25)' : 'none'
                 }}
@@ -507,7 +521,7 @@ export function BookingPage({ notify }) {
         </div>
 
         {/* Services Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '24px', marginBottom: '50px' }}>
+        <div className="sparaya-services-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))', gap: '20px', marginBottom: '44px' }}>
           {servicesLoading ? (
             <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '40px' }}>
               Loading treatment rituals...
@@ -792,7 +806,7 @@ export function BookingPage({ notify }) {
                 />
 
                 {/* Calculation Bill Summary */}
-                <div style={{
+                <div className="sparaya-bill-summary" style={{
                   borderTop: '2px solid var(--border-color, #d8e5db)',
                   paddingTop: '20px',
                   marginTop: '24px',
@@ -816,6 +830,7 @@ export function BookingPage({ notify }) {
 
                   <button
                     type="submit"
+                    className="sparaya-submit-btn"
                     disabled={submitting}
                     style={{
                       background: 'linear-gradient(135deg, #234d38 0%, #2f6b4e 100%)',
@@ -829,6 +844,7 @@ export function BookingPage({ notify }) {
                       boxShadow: '0 8px 24px rgba(35,77,56,0.3)',
                       display: 'inline-flex',
                       alignItems: 'center',
+                      justifyContent: 'center',
                       gap: '8px'
                     }}
                   >

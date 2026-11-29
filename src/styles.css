@@ -3286,3 +3286,271 @@ tbody tr:hover {
   40%, 80% { transform: translateX(6px); }
 }
 
+/* ========================================================
+   SPARAYA UNIVERSAL MOBILE-FIRST RESPONSIVENESS (ALL PHONES)
+   Ensures zero horizontal overflow, thumb-friendly buttons,
+   swipeable category pills, and crisp layout on 320px–430px+
+   ======================================================== */
+html, body, #root, .sparaya-booking-page {
+  max-width: 100vw;
+  overflow-x: clip;
+}
+
+.sparaya-mobile-subnav {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .sparaya-nav-desktop-links {
+    display: none !important;
+  }
+
+  .sparaya-nav-inner {
+    padding: 10px 14px !important;
+    gap: 8px !important;
+  }
+
+  .sparaya-mobile-subnav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--border-color, #d8e5db);
+    background: var(--bg-card-alt, #f1f6f2);
+  }
+
+  .sparaya-mobile-subnav button {
+    background: transparent;
+    border: none;
+    border-right: 1px solid var(--border-color, #d8e5db);
+    color: var(--text-secondary, #3b5747);
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 9px 6px;
+    cursor: pointer;
+    text-align: center;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .sparaya-mobile-subnav button:last-child {
+    border-right: none;
+  }
+
+  .sparaya-mobile-subnav button:active {
+    background: var(--chip-bg, #eaf3ed);
+    color: var(--brand-primary, #234d38);
+  }
+}
+
+@media (max-width: 640px) {
+  /* Announcement banner */
+  .sparaya-top-banner {
+    padding: 8px 12px !important;
+    font-size: 0.78rem !important;
+    line-height: 1.4 !important;
+  }
+
+  /* Compact single-row sticky nav */
+  .sparaya-nav-logo {
+    width: 38px !important;
+    height: 38px !important;
+  }
+
+  .sparaya-nav-title {
+    font-size: 1.15rem !important;
+  }
+
+  .sparaya-nav-brand-sub {
+    font-size: 0.62rem !important;
+    letter-spacing: 0.04em !important;
+  }
+
+  .sparaya-nav-actions {
+    gap: 6px !important;
+  }
+
+  .sparaya-nav-book-btn {
+    padding: 8px 12px !important;
+    font-size: 0.8rem !important;
+    border-radius: 10px !important;
+  }
+
+  .sparaya-navbar .theme-toggle-btn {
+    padding: 6px 10px !important;
+    font-size: 0.76rem !important;
+    gap: 4px !important;
+  }
+
+  /* Hero section fit */
+  .sparaya-hero-section {
+    padding: 32px 14px 44px !important;
+  }
+
+  .sparaya-hero-grid {
+    grid-template-columns: 1fr !important;
+    gap: 24px !important;
+  }
+
+  .sparaya-hero-section h1 {
+    font-size: 1.9rem !important;
+    line-height: 1.2 !important;
+    margin-bottom: 14px !important;
+  }
+
+  .sparaya-hero-section p {
+    font-size: 0.96rem !important;
+    margin-bottom: 22px !important;
+  }
+
+  .sparaya-hero-cta {
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+
+  .sparaya-hero-cta button,
+  .sparaya-hero-cta a {
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 13px 18px !important;
+    font-size: 0.95rem !important;
+  }
+
+  .sparaya-hero-img {
+    height: 250px !important;
+  }
+
+  .sparaya-hero-float-badge {
+    position: static !important;
+    margin-top: 12px !important;
+    width: 100% !important;
+    justify-content: flex-start !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08) !important;
+  }
+
+  /* Sections padding & headings */
+  #how-it-works,
+  #services-menu,
+  #reservation-section,
+  #branch-location {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+    padding-top: 40px !important;
+    padding-bottom: 44px !important;
+  }
+
+  #how-it-works h2,
+  #services-menu h2,
+  #reservation-section h2,
+  #branch-location h2 {
+    font-size: 1.65rem !important;
+    line-height: 1.2 !important;
+  }
+
+  /* Swipeable horizontal category filter bar */
+  .sparaya-category-pills {
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 4px 2px 10px !important;
+    margin-left: -4px;
+    margin-right: -4px;
+  }
+
+  .sparaya-category-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sparaya-category-pills button {
+    font-size: 0.84rem !important;
+    padding: 9px 14px !important;
+  }
+
+  /* Services Grid single column on phones */
+  .sparaya-services-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  /* Reservation Form & iOS Zoom Prevention (16px inputs) */
+  .sparaya-booking-page input,
+  .sparaya-booking-page select,
+  .sparaya-booking-page textarea {
+    font-size: 16px !important;
+    min-height: 46px;
+  }
+
+  .sparaya-bill-summary {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    text-align: left !important;
+  }
+
+  .sparaya-submit-btn {
+    width: 100% !important;
+    padding: 15px 20px !important;
+    font-size: 1rem !important;
+  }
+
+  /* Branch Location Map height on mobile */
+  #branch-location iframe {
+    height: 240px !important;
+  }
+
+  /* Login page mobile polish */
+  .login-visual > div:nth-child(3) {
+    width: 145px !important;
+    height: 145px !important;
+    margin-bottom: 16px !important;
+  }
+
+  /* Admin dashboard touch-friendly tables & controls */
+  .report-controls {
+    flex-wrap: wrap !important;
+    width: 100% !important;
+  }
+
+  .report-controls input,
+  .report-controls button,
+  .report-controls a {
+    flex: 1 1 auto !important;
+    justify-content: center !important;
+  }
+
+  .page-heading {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+  }
+
+  .page-heading > div:last-child {
+    width: 100% !important;
+    flex-wrap: wrap !important;
+  }
+
+  .page-heading .primary-button,
+  .page-heading .secondary-button {
+    flex: 1 1 auto !important;
+  }
+}
+
+/* Extra-small phones (320px – 380px, e.g. iPhone SE / compact Android) */
+@media (max-width: 380px) {
+  .sparaya-nav-brand-sub {
+    display: none !important;
+  }
+
+  .sparaya-nav-title {
+    font-size: 1.05rem !important;
+  }
+
+  .sparaya-nav-book-btn {
+    padding: 7px 10px !important;
+    font-size: 0.76rem !important;
+  }
+
+  .sparaya-navbar .theme-toggle-btn span {
+    display: none !important;
+  }
+}
+
+
