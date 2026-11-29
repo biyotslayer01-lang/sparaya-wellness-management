@@ -57,9 +57,9 @@ export function ThemeToggle({ className = '', style = {} }) {
         alignItems: 'center',
         justifyContent: 'center',
         gap: '7px',
-        background: isDark ? 'rgba(255, 215, 0, 0.12)' : 'rgba(84, 17, 29, 0.07)',
-        color: isDark ? '#ffd700' : '#6b1422',
-        border: isDark ? '1px solid rgba(255, 215, 0, 0.3)' : '1px solid rgba(84, 17, 29, 0.15)',
+        background: isDark ? 'rgba(134, 239, 172, 0.15)' : 'rgba(35, 77, 56, 0.08)',
+        color: isDark ? '#86efac' : '#234d38',
+        border: isDark ? '1px solid rgba(134, 239, 172, 0.3)' : '1px solid rgba(35, 77, 56, 0.2)',
         borderRadius: '20px',
         padding: '6px 14px',
         fontSize: '0.82rem',
@@ -67,18 +67,18 @@ export function ThemeToggle({ className = '', style = {} }) {
         cursor: 'pointer',
         transition: 'all 0.25s ease',
         backdropFilter: 'blur(8px)',
-        boxShadow: isDark ? '0 2px 10px rgba(255, 215, 0, 0.15)' : '0 2px 8px rgba(0,0,0,0.05)',
+        boxShadow: isDark ? '0 2px 10px rgba(134, 239, 172, 0.15)' : '0 2px 8px rgba(35, 77, 56, 0.08)',
         ...style
       }}
     >
       {isDark ? (
         <>
-          <Sun size={15} style={{ color: '#ffd700' }} />
+          <Sun size={15} style={{ color: '#86efac' }} />
           <span>Light</span>
         </>
       ) : (
         <>
-          <Moon size={15} style={{ color: '#6b1422' }} />
+          <Moon size={15} style={{ color: '#234d38' }} />
           <span>Dark</span>
         </>
       )}

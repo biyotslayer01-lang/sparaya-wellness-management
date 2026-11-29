@@ -1,3 +1,18 @@
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+}
+
+.nav-menu-link:hover {
+  color: var(--brand-primary, #234d38) !important;
+  background: var(--chip-bg, rgba(35, 77, 56, 0.08)) !important;
+}
+
+[data-theme='dark'] .nav-menu-link:hover {
+  color: #86efac !important;
+  background: rgba(134, 239, 172, 0.12) !important;
+}
+
 :root {
   font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color: var(--text-primary);

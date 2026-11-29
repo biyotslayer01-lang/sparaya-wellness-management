@@ -94,6 +94,14 @@ export function BookingPage({ notify }) {
 
   const update = (key, value) => setForm((old) => ({ ...old, [key]: value }));
 
+  const scrollToSection = (e, sectionId) => {
+    e.preventDefault();
+    const elem = document.getElementById(sectionId);
+    if (elem) {
+      elem.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   const handleSelectServiceCard = (service) => {
     update('service_id', String(service.id));
     const formElem = document.getElementById('reservation-section');
@@ -168,7 +176,7 @@ export function BookingPage({ notify }) {
       {/* 1. TOP ANNOUNCEMENT BANNER */}
       <div style={{ background: 'linear-gradient(90deg, #1b3d2b 0%, #2f6b4e 100%)', color: '#e8f5ec', padding: '10px 16px', fontSize: '0.86rem', textAlign: 'center', fontWeight: 600, letterSpacing: '0.03em', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', flexWrap: 'wrap' }}>
         <span>🌿 <strong>EARLY BIRD PROMO:</strong> Signature Tranquility Massage starting at only ₱149 (8:00 AM – 10:00 AM)</span>
-        <a href="#services-menu" style={{ color: '#fde047', textDecoration: 'underline', fontWeight: 700, marginLeft: '6px' }}>View Promos ➔</a>
+        <button type="button" onClick={(e) => scrollToSection(e, 'services-menu')} style={{ background: 'transparent', border: 'none', color: '#fde047', textDecoration: 'underline', fontWeight: 700, marginLeft: '6px', cursor: 'pointer', fontSize: '0.86rem' }}>View Promos ➔</button>
       </div>
 
       {/* 2. NAVIGATION BAR */}
@@ -176,9 +184,9 @@ export function BookingPage({ notify }) {
         <div style={{ maxWidth: '1240px', margin: '0 auto', padding: '14px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
           
           {/* Logo & Brand Identity */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'linear-gradient(135deg, #234d38 0%, #39825e 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ffffff', boxShadow: '0 4px 12px rgba(35,77,56,0.25)' }}>
-              <Leaf size={24} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', cursor: 'pointer' }} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+            <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: '#132e22', border: '1.5px solid #86efac', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', boxShadow: '0 4px 12px rgba(35,77,56,0.25)' }}>
+              <img src="/sparaya-logo.jpg" alt="SPARAYA" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             </div>
             <div>
               <div style={{ fontFamily: 'Georgia, serif', fontSize: '1.45rem', fontWeight: 800, color: 'var(--brand-primary, #234d38)', letterSpacing: '0.04em', lineHeight: 1.1 }}>
@@ -192,33 +200,81 @@ export function BookingPage({ notify }) {
 
           {/* Quick Nav Links & Actions */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <a href="#services-menu" className="nav-menu-link" style={{ textDecoration: 'none', color: 'var(--text-secondary, #3b5747)', fontWeight: 600, fontSize: '0.92rem', padding: '6px 12px' }}>
+            <button
+              type="button"
+              onClick={(e) => scrollToSection(e, 'services-menu')}
+              className="nav-menu-link"
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: 'var(--text-secondary, #3b5747)',
+                fontWeight: 700,
+                fontSize: '0.94rem',
+                padding: '8px 14px',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                transition: 'all 0.2s ease'
+              }}
+            >
               Treatments
-            </a>
-            <a href="#how-it-works" className="nav-menu-link" style={{ textDecoration: 'none', color: 'var(--text-secondary, #3b5747)', fontWeight: 600, fontSize: '0.92rem', padding: '6px 12px' }}>
+            </button>
+            <button
+              type="button"
+              onClick={(e) => scrollToSection(e, 'how-it-works')}
+              className="nav-menu-link"
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: 'var(--text-secondary, #3b5747)',
+                fontWeight: 700,
+                fontSize: '0.94rem',
+                padding: '8px 14px',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                transition: 'all 0.2s ease'
+              }}
+            >
               How It Works
-            </a>
-            <a href="#branch-location" className="nav-menu-link" style={{ textDecoration: 'none', color: 'var(--text-secondary, #3b5747)', fontWeight: 600, fontSize: '0.92rem', padding: '6px 12px' }}>
+            </button>
+            <button
+              type="button"
+              onClick={(e) => scrollToSection(e, 'branch-location')}
+              className="nav-menu-link"
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: 'var(--text-secondary, #3b5747)',
+                fontWeight: 700,
+                fontSize: '0.94rem',
+                padding: '8px 14px',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                transition: 'all 0.2s ease'
+              }}
+            >
               Location
-            </a>
-            <a 
-              href="#reservation-section" 
+            </button>
+            <button
+              type="button"
+              onClick={(e) => scrollToSection(e, 'reservation-section')}
               style={{
                 background: 'linear-gradient(135deg, #234d38 0%, #2f6b4e 100%)',
                 color: '#ffffff',
-                padding: '10px 20px',
+                border: 'none',
+                padding: '10px 22px',
                 borderRadius: '12px',
-                fontWeight: 700,
-                fontSize: '0.9rem',
-                textDecoration: 'none',
+                fontWeight: 800,
+                fontSize: '0.92rem',
+                cursor: 'pointer',
                 boxShadow: '0 4px 14px rgba(35,77,56,0.3)',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '8px'
+                gap: '8px',
+                transition: 'all 0.2s ease'
               }}
             >
               Book Now ➔
-            </a>
+            </button>
             <ThemeToggle />
           </div>
         </div>
@@ -244,16 +300,18 @@ export function BookingPage({ notify }) {
             </p>
 
             <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', marginBottom: '35px' }}>
-              <a 
-                href="#reservation-section" 
+              <button 
+                type="button"
+                onClick={(e) => scrollToSection(e, 'reservation-section')} 
                 style={{
                   background: 'linear-gradient(135deg, #234d38 0%, #2f6b4e 100%)',
                   color: '#ffffff',
+                  border: 'none',
                   padding: '14px 28px',
                   borderRadius: '14px',
                   fontWeight: 800,
                   fontSize: '1rem',
-                  textDecoration: 'none',
+                  cursor: 'pointer',
                   boxShadow: '0 6px 20px rgba(35,77,56,0.3)',
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -261,7 +319,7 @@ export function BookingPage({ notify }) {
                 }}
               >
                 Book Your Ritual Now <ArrowRight size={18} />
-              </a>
+              </button>
               <a 
                 href="tel:09324324742" 
                 style={{
@@ -646,9 +704,13 @@ export function BookingPage({ notify }) {
                   </div>
 
                   {!selectedService && (
-                    <a href="#services-menu" style={{ color: '#2f6b4e', fontWeight: 800, fontSize: '0.88rem' }}>
+                    <button
+                      type="button"
+                      onClick={(e) => scrollToSection(e, 'services-menu')}
+                      style={{ background: 'transparent', border: 'none', color: '#2f6b4e', fontWeight: 800, fontSize: '0.88rem', cursor: 'pointer' }}
+                    >
                       Choose from Menu ➔
-                    </a>
+                    </button>
                   )}
                 </div>
 
@@ -996,7 +1058,11 @@ export function BookingPage({ notify }) {
               Staff and management can access appointments, therapist queue, and daily transaction logs.
             </p>
             <a 
-              href="/#login" 
+              href="#login" 
+              onClick={(e) => {
+                e.preventDefault();
+                window.location.hash = '#login';
+              }}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
