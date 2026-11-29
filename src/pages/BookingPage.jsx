@@ -757,12 +757,13 @@ export function BookingPage({ notify }) {
                         width: '100%',
                         height: '46px',
                         borderRadius: '10px',
-                        border: '1px solid var(--border-color, #d8e5db)',
+                        border: '1.5px solid var(--border-color, #243d31)',
                         padding: '0 12px',
-                        background: 'var(--bg-card, #ffffff)',
-                        color: 'var(--text-primary)',
+                        background: 'var(--bg-card, #13221b)',
+                        color: 'var(--text-primary, #f2f7f4)',
                         fontSize: '0.92rem',
-                        fontWeight: 600
+                        fontWeight: 600,
+                        outline: 'none'
                       }}
                     >
                       <option value="">-- Choose Ritual or Package --</option>
@@ -804,12 +805,13 @@ export function BookingPage({ notify }) {
                         width: '100%',
                         height: '46px',
                         borderRadius: '10px',
-                        border: '1px solid var(--border-color, #d8e5db)',
+                        border: '1.5px solid var(--border-color, #243d31)',
                         padding: '0 12px',
-                        background: 'var(--bg-card, #ffffff)',
-                        color: 'var(--text-primary)',
+                        background: 'var(--bg-card, #13221b)',
+                        color: 'var(--text-primary, #f2f7f4)',
                         fontSize: '0.92rem',
-                        fontWeight: 600
+                        fontWeight: 600,
+                        outline: 'none'
                       }}
                     >
                       <option value="">Any Available Certified Therapist</option>
@@ -824,8 +826,8 @@ export function BookingPage({ notify }) {
 
                 {/* Private Room Add-on Toggle */}
                 <div style={{
-                  background: 'var(--bg-card-alt, #f1f6f2)',
-                  border: '1px solid var(--border-color, #d8e5db)',
+                  background: 'var(--bg-card-alt, #1a2e24)',
+                  border: '1.5px solid var(--border-color, #243d31)',
                   borderRadius: '14px',
                   padding: '16px 20px',
                   marginBottom: '24px',
@@ -835,10 +837,10 @@ export function BookingPage({ notify }) {
                   gap: '12px'
                 }}>
                   <div>
-                    <strong style={{ fontSize: '0.96rem', color: 'var(--brand-primary, #234d38)', display: 'block' }}>
+                    <strong style={{ fontSize: '0.96rem', color: 'var(--brand-primary, #86efac)', display: 'block' }}>
                       Upgrade to Private Suite Room (+₱100)
                     </strong>
-                    <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary, #3b5747)' }}>
+                    <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary, #c8ded1)' }}>
                       Exclusive quiet room with dimmed ambient lighting and dedicated acoustic privacy.
                     </span>
                   </div>
