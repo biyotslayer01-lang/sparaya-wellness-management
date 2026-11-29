@@ -33,7 +33,7 @@ export function ReportsPage({ refreshKey }) {
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = `wj-wellness-sales-${period}-${date}.csv`;
+    anchor.download = `sparaya-sales-${period}-${date}.csv`;
     anchor.click();
     URL.revokeObjectURL(url);
   };

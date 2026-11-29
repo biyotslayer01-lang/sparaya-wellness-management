@@ -14,7 +14,7 @@ export function Topbar({ user, page, setMobileNav, logout }) {
       <div className="topbar-left">
         <button className="icon-button mobile-menu" onClick={() => setMobileNav(true)}><Menu size={21} /></button>
         <div>
-          <div className="eyebrow">WJ WELLNESS SPA <span>/</span> {page.replace('-', ' ').toUpperCase()}</div>
+          <div className="eyebrow">SPARAYA WELLNESS <span>/</span> {page.replace('-', ' ').toUpperCase()}</div>
           <div className="topbar-title">
             {title === 'Good day' ? `${title}, ${user.full_name.split(' ')[0]}` : title}
           </div>

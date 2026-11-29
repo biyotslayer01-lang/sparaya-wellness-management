@@ -9,7 +9,7 @@ const ThemeContext = createContext({
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
     try {
-      const saved = localStorage.getItem('wj_spa_theme');
+      const saved = localStorage.getItem('sparaya_spa_theme') || localStorage.getItem('wj_spa_theme');
       if (saved === 'dark' || saved === 'light') return saved;
       return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     } catch {
@@ -20,7 +20,7 @@ export function ThemeProvider({ children }) {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     try {
-      localStorage.setItem('wj_spa_theme', theme);
+      localStorage.setItem('sparaya_spa_theme', theme);
     } catch {
       // ignore
     }

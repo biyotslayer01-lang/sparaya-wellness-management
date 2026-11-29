@@ -4,7 +4,7 @@ const { Resend } = require('resend');
 const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
 const GMAIL_USER = process.env.GMAIL_USER || process.env.SMTP_USER || '';
 const GMAIL_PASS = process.env.GMAIL_PASS || process.env.GMAIL_APP_PASSWORD || process.env.SMTP_PASS || '';
-const FROM_NAME = process.env.EMAIL_FROM_NAME || 'WJ Wellness Spa';
+const FROM_NAME = process.env.EMAIL_FROM_NAME || 'SPARAYA Wellness';
 
 let resendClient = null;
 if (RESEND_API_KEY) {
@@ -88,8 +88,8 @@ async function sendMail({ to, subject, html, text }) {
  * 1. Booking Confirmation Email
  */
 async function sendBookingConfirmedEmail({ to, customerName, serviceName, therapistName, date, time, duration }) {
-  const subject = `Appointment Confirmed: ${serviceName} at WJ Wellness Spa`;
-  const text = `Hi ${customerName}, your appointment for ${serviceName} on ${date} at ${time} has been confirmed. Therapist: ${therapistName || 'Any Available Therapist'}. Location: 2nd Floor JJMB Building, Brgy. Gaya-gaya, San Jose del Monte, Bulacan.`;
+  const subject = `Appointment Confirmed: ${serviceName} at SPARAYA Wellness & Beauty Center`;
+  const text = `Hi ${customerName}, your appointment for ${serviceName} on ${date} at ${time} has been confirmed. Therapist: ${therapistName || 'Any Available Certified Therapist'}. Location: 2nd Floor Brigino General Hospital Building, in front of SM City San Jose, San Jose del Monte, Bulacan.`;
 
   const html = `
 <!DOCTYPE html>
@@ -97,34 +97,34 @@ async function sendBookingConfirmedEmail({ to, customerName, serviceName, therap
 <head>
   <meta charset="utf-8">
   <style>
-    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #fdf6f7; margin: 0; padding: 20px; color: #2d1116; }
-    .card { max-width: 580px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; border: 2px solid #881c2d; box-shadow: 0 8px 28px rgba(136,28,45,0.14); }
-    .header { background: linear-gradient(135deg, #881c2d 0%, #570c19 100%); padding: 28px 20px; text-align: center; color: #ffffff; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #f8faf8; margin: 0; padding: 20px; color: #183324; }
+    .card { max-width: 580px; margin: 0 auto; background: #ffffff; border-radius: 18px; overflow: hidden; border: 2px solid #234d38; box-shadow: 0 8px 28px rgba(35,77,56,0.14); }
+    .header { background: linear-gradient(135deg, #1b3d2b 0%, #2f6b4e 100%); padding: 28px 20px; text-align: center; color: #ffffff; }
     .header h1 { margin: 8px 0 0; font-size: 22px; font-weight: 800; letter-spacing: 0.04em; }
-    .header p { margin: 4px 0 0; font-size: 13px; color: #ffd6dc; text-transform: uppercase; letter-spacing: 0.08em; }
+    .header p { margin: 4px 0 0; font-size: 13px; color: #d1fae5; text-transform: uppercase; letter-spacing: 0.08em; }
     .badge { display: inline-block; background: rgba(255,255,255,0.2); color: #ffffff; font-size: 12px; font-weight: 800; padding: 5px 14px; border-radius: 20px; letter-spacing: 0.05em; border: 1px solid rgba(255,255,255,0.4); margin-bottom: 6px; }
     .content { padding: 28px 24px; }
-    .greeting { font-size: 16px; font-weight: 700; color: #570c19; margin-bottom: 12px; }
-    .details-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: #fffdfd; border: 1px solid #ebd9dc; border-radius: 10px; overflow: hidden; }
-    .details-table td { padding: 12px 16px; border-bottom: 1px solid #f5eaec; font-size: 14px; }
-    .details-table td.label { color: #7a5057; font-weight: 600; width: 35%; }
-    .details-table td.value { color: #2d1116; font-weight: 700; }
-    .note-box { background: #fff3f5; border-left: 4px solid #881c2d; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-top: 20px; font-size: 13px; color: #570c19; line-height: 1.5; }
-    .footer { background: #faf4f5; padding: 20px 24px; text-align: center; font-size: 12px; color: #785a60; border-top: 1px solid #f2e1e3; }
+    .greeting { font-size: 16px; font-weight: 700; color: #234d38; margin-bottom: 12px; }
+    .details-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: #fbfdfc; border: 1px solid #d8e5db; border-radius: 10px; overflow: hidden; }
+    .details-table td { padding: 12px 16px; border-bottom: 1px solid #e8f0ea; font-size: 14px; }
+    .details-table td.label { color: #4b6b58; font-weight: 600; width: 35%; }
+    .details-table td.value { color: #183324; font-weight: 700; }
+    .note-box { background: #eef6f1; border-left: 4px solid #2f6b4e; padding: 14px 16px; border-radius: 0 8px 8px 0; margin-top: 20px; font-size: 13px; color: #1e4d35; line-height: 1.5; }
+    .footer { background: #f1f6f2; padding: 20px 24px; text-align: center; font-size: 12px; color: #5e7a6a; border-top: 1px solid #d8e5db; }
   </style>
 </head>
 <body>
   <div class="card">
     <div class="header">
-      <div style="font-size: 28px;">🌸</div>
-      <h1>WJ WELLNESS SPA</h1>
-      <p>Brgy. Gaya-gaya, San Jose del Monte, Bulacan</p>
+      <div style="font-size: 28px;">🌿</div>
+      <h1>SPARAYA</h1>
+      <p>Wellness &amp; Beauty Center · SJDM Bulacan</p>
       <div class="badge">✓ APPOINTMENT CONFIRMED</div>
     </div>
     <div class="content">
       <div class="greeting">Magandang araw, ${customerName}!</div>
-      <p style="font-size: 14px; line-height: 1.6; color: #4a282e; margin: 0;">
-        Ikinagagalak naming ipaalam na <strong>kumpirmado na ang inyong appointment</strong>. Inihahanda na ng aming team ang inyong wellness session.
+      <p style="font-size: 14px; line-height: 1.6; color: #3b5747; margin: 0;">
+        Ikinagagalak naming ipaalam na <strong>kumpirmado na ang inyong appointment</strong>. Inihahanda na ng aming team ang inyong wellness ritual session.
       </p>
 
       <table class="details-table">
@@ -137,26 +137,26 @@ async function sendBookingConfirmedEmail({ to, customerName, serviceName, therap
           <td class="value">${time} (${duration || 60} mins)</td>
         </tr>
         <tr>
-          <td class="label">💆 Serbisyo:</td>
+          <td class="label">💆 Serbisyo / Ritual:</td>
           <td class="value">${serviceName}</td>
         </tr>
         <tr>
           <td class="label">👤 Assigned Therapist:</td>
-          <td class="value">${therapistName || 'Any Available Professional Therapist'}</td>
+          <td class="value">${therapistName || 'Any Available Certified Professional'}</td>
         </tr>
         <tr>
           <td class="label">📍 Lokasyon:</td>
-          <td class="value">2nd Floor JJMB Building, Brgy. Gaya-gaya, San Jose del Monte, Bulacan (Near Grace Medical Center)</td>
+          <td class="value">2nd Floor Brigino General Hospital Building, in front of SM City San Jose, San Jose del Monte, Bulacan</td>
         </tr>
       </table>
 
       <div class="note-box">
-        <strong>💡 Branch Reminder:</strong> Mangyaring dumating 10–15 minuto bago ang nakatakdang oras para sa inyong pre-massage consultation at warm welcome drink. Kung kailangang mag-reschedule, mangyaring tumawag sa 0935-8548-741.
+        <strong>💡 Branch Reminder:</strong> Mangyaring dumating 10–15 minuto bago ang nakatakdang oras para sa consultation. Kung may nais baguhin o i-reschedule, tumawag lamang sa 0932 432 4742.
       </div>
     </div>
     <div class="footer">
-      © ${new Date().getFullYear()} WJ Wellness Spa · Brgy. Gaya-gaya, SJDM, Bulacan<br>
-      Para sa mga katanungan, sumagot lamang sa email na ito o tumawag sa 0935-8548-741.
+      © ${new Date().getFullYear()} SPARAYA Wellness and Beauty Center · San Jose del Monte, Bulacan<br>
+      Para sa mga katanungan, sumagot lamang sa email na ito o tumawag sa 0932 432 4742.
     </div>
   </div>
  </body>
@@ -184,20 +184,20 @@ async function sendAdvanceReminderEmail({
   const isOneHour = minutesBefore === 60;
   const timeLabel = isOneHour ? '1 oras' : '30 minuto';
   const formattedAmount = `₱${Number(totalAmount).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  const subject = `⏰ PAALALA: May Appointment Kayo sa WJ Wellness Spa sa loob ng ${timeLabel} (${time})`;
+  const subject = `⏰ PAALALA: May Appointment Kayo sa SPARAYA sa loob ng ${timeLabel} (${time})`;
   
   const text = `Magandang araw po, ${customerName}!
 
-Paalala po mula sa WJ Wellness Spa para sa inyong appointment ngayong araw:
+Paalala po mula sa SPARAYA Wellness and Beauty Center para sa inyong appointment:
 - Petsa: ${date || 'Ngayong Araw'}
 - Oras ng Session: ${time}
-- Oras na Dapat Andito Na Kayo: ${arriveByTime || time} (5-10 minuto bago ang session)
-- Serbisyo: ${serviceName} ${hasRoom ? '(May Private Room)' : ''}
-- Assigned Therapist: ${therapistName || 'Available Therapist'}
+- Oras na Dapat Nandoon Na Kayo: ${arriveByTime || time} (10 minuto bago ang session)
+- Serbisyo: ${serviceName} ${hasRoom ? '(May Private Suite Room)' : ''}
+- Assigned Therapist: ${therapistName || 'Available Certified Therapist'}
 - Halagang Babayaran (Total Bill): ${formattedAmount}
-- Lokasyon: 2nd Floor JJMB Building, Brgy. Gaya-gaya, San Jose del Monte, Bulacan (📞 0935-8548-741)
+- Lokasyon: 2nd Floor Brigino General Hospital Building, in front of SM City San Jose, San Jose del Monte, Bulacan (📞 0932 432 4742)
 
-Inaanyayahan po namin kayong pumunta sa itinakdang oras para sa agarang relaxation. Salamat po!`;
+Inaanyayahan po namin kayong magtungo sa itinakdang oras para sa agarang relaxation. Salamat po!`;
 
   const html = `
 <!DOCTYPE html>
@@ -205,46 +205,45 @@ Inaanyayahan po namin kayong pumunta sa itinakdang oras para sa agarang relaxati
 <head>
   <meta charset="utf-8">
   <style>
-    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #fdf6f7; margin: 0; padding: 20px; color: #2d1116; }
-    .card { max-width: 580px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; border: 2px solid #881c2d; box-shadow: 0 8px 28px rgba(136,28,45,0.14); }
-    .header { background: linear-gradient(135deg, #881c2d 0%, #570c19 100%); padding: 28px 20px; text-align: center; color: #ffffff; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #f8faf8; margin: 0; padding: 20px; color: #183324; }
+    .card { max-width: 580px; margin: 0 auto; background: #ffffff; border-radius: 18px; overflow: hidden; border: 2px solid #234d38; box-shadow: 0 8px 28px rgba(35,77,56,0.14); }
+    .header { background: linear-gradient(135deg, #1b3d2b 0%, #2f6b4e 100%); padding: 28px 20px; text-align: center; color: #ffffff; }
     .header h1 { margin: 8px 0 0; font-size: 22px; font-weight: 800; letter-spacing: 0.04em; }
-    .header p { margin: 4px 0 0; font-size: 13px; color: #ffd6dc; text-transform: uppercase; letter-spacing: 0.08em; }
+    .header p { margin: 4px 0 0; font-size: 13px; color: #d1fae5; text-transform: uppercase; letter-spacing: 0.08em; }
     .badge { display: inline-block; background: rgba(255,255,255,0.2); color: #ffffff; font-size: 12px; font-weight: 800; padding: 5px 14px; border-radius: 20px; letter-spacing: 0.05em; border: 1px solid rgba(255,255,255,0.4); margin-bottom: 6px; }
     .content { padding: 30px 24px; text-align: center; }
     .clock-icon { font-size: 40px; margin-bottom: 6px; }
-    .title { font-size: 21px; font-weight: 800; color: #570c19; margin: 0 0 10px; }
-    .msg { font-size: 15px; color: #4a282e; line-height: 1.6; margin: 0 auto 20px; max-width: 480px; }
+    .title { font-size: 21px; font-weight: 800; color: #234d38; margin: 0 0 10px; }
+    .msg { font-size: 15px; color: #3b5747; line-height: 1.6; margin: 0 auto 20px; max-width: 480px; }
     
-    .alert-box { background: #fff3f5; border: 2px dashed #e89da9; border-radius: 12px; padding: 14px; margin-bottom: 20px; text-align: center; }
-    .alert-box strong { font-size: 16px; color: #881c2d; display: block; }
-    .alert-box span { font-size: 13px; color: #692d37; }
+    .alert-box { background: #eef6f1; border: 2px dashed #86efac; border-radius: 12px; padding: 14px; margin-bottom: 20px; text-align: center; }
+    .alert-box strong { font-size: 16px; color: #1b3d2b; display: block; }
+    .alert-box span { font-size: 13px; color: #3b5747; }
 
-    .details-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; text-align: left; background: #fffdfd; border: 1px solid #ebd9dc; border-radius: 12px; overflow: hidden; }
-    .details-table td { padding: 12px 16px; border-bottom: 1px solid #f5eaec; font-size: 14px; }
+    .details-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; text-align: left; background: #fbfdfc; border: 1px solid #d8e5db; border-radius: 12px; overflow: hidden; }
+    .details-table td { padding: 12px 16px; border-bottom: 1px solid #e8f0ea; font-size: 14px; }
     .details-table tr:last-child td { border-bottom: none; }
-    .details-table td.label { color: #7a5057; font-weight: 600; width: 40%; }
-    .details-table td.value { color: #2d1116; font-weight: 700; }
-    .price-highlight { color: #881c2d; font-size: 17px; font-weight: 900; }
+    .details-table td.label { color: #4b6b58; font-weight: 600; width: 40%; }
+    .details-table td.value { color: #183324; font-weight: 700; }
+    .price-highlight { color: #234d38; font-size: 17px; font-weight: 900; }
 
-    .footer { background: #faf4f5; padding: 18px 20px; text-align: center; font-size: 12px; color: #785a60; border-top: 1px solid #f2e1e3; line-height: 1.6; }
+    .footer { background: #f1f6f2; padding: 18px 20px; text-align: center; font-size: 12px; color: #5e7a6a; border-top: 1px solid #d8e5db; line-height: 1.6; }
   </style>
 </head>
 <body>
   <div class="card">
     <div class="header">
       <div class="badge">⏰ APPOINTMENT REMINDER (${timeLabel.toUpperCase()} NALANG)</div>
-      <h1>WJ WELLNESS SPA</h1>
-      <p>JJMB Building, Brgy. Gaya-gaya, SJDM Bulacan</p>
+      <h1>SPARAYA</h1>
+      <p>Brigino Hospital Building, in front of SM San Jose, SJDM Bulacan</p>
     </div>
     <div class="content">
-      <div class="clock-icon">💆‍♂️✨</div>
+      <div class="clock-icon">🌿✨</div>
       <h2 class="title">Handa na po ang inyong Iskedyul!</h2>
       <p class="msg">
-        Magandang araw po, <strong>${customerName}</strong>! Ipinapaalala po namin ang inyong spa reservation sa WJ Wellness Spa. Narito po ang buong detalye ng inyong appointment:
+        Magandang araw po, <strong>${customerName}</strong>! Ipinapaalala po namin ang inyong reservation sa SPARAYA Wellness and Beauty Center. Narito po ang buong detalye:
       </p>
 
-      <!-- ORAS NA DAPAT ANDON NA SILA -->
       <div class="alert-box">
         <strong>📍 Oras na Dapat Nandoon Na Kayo: ${arriveByTime || time}</strong>
         <span>(Magtungo po 10-15 minuto bago ang session para sa maayos na pag-check in)</span>

@@ -10,7 +10,7 @@ export function Sidebar({ user, page, setPage, logout, mobileNav, setMobileNav, 
       <aside className={`sidebar ${mobileNav ? 'sidebar-open' : ''}`}>
         <div className="sidebar-brand-with-logo">
           <div className="sidebar-logo-card">
-            <img src="/wj-logo.png" alt="WJ Wellness Spa" className="brand-logo brand-logo-sidebar" />
+            <img src="/sparaya-logo.jpg" alt="SPARAYA" className="brand-logo brand-logo-sidebar" style={{ borderRadius: '50%', objectFit: 'cover' }} />
           </div>
           <button className="icon-button sidebar-close" onClick={() => setMobileNav(false)}><X size={20} /></button>
         </div>

@@ -32,29 +32,29 @@ export function LoginPage({ onLogin, notify }) {
       </div>
       <div className="login-visual">
         {/* Subtle Ambient Glow Background Orbits */}
-        <div style={{ position: 'absolute', top: '-10%', left: '-10%', width: '400px', height: '400px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(197,160,89,0.12) 0%, transparent 70%)', pointerEvents: 'none' }} />
-        <div style={{ position: 'absolute', bottom: '-15%', right: '-10%', width: '450px', height: '450px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(42,111,83,0.2) 0%, transparent 70%)', pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', top: '-10%', left: '-10%', width: '400px', height: '400px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(134,239,172,0.15) 0%, transparent 70%)', pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', bottom: '-15%', right: '-10%', width: '450px', height: '450px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(47,107,78,0.25) 0%, transparent 70%)', pointerEvents: 'none' }} />
 
-        {/* SINGLE CENTERED HERO LOGO CARD - CIRCULAR WHITE BADGE */}
+        {/* SINGLE CENTERED HERO LOGO CARD - ROUND SPARAYA LOGO */}
         <div style={{
-          width: '190px',
-          height: '190px',
-          background: 'radial-gradient(circle, #ffffff 60%, #fdf8f4 100%)',
+          width: '210px',
+          height: '210px',
+          background: '#132e22',
           borderRadius: '50%',
-          padding: '12px',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.5), 0 0 45px rgba(212, 175, 55, 0.35)',
-          border: '4px solid #d4af37',
+          padding: '6px',
+          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.45), 0 0 40px rgba(134, 239, 172, 0.25)',
+          border: '3px solid #86efac',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           margin: '0 auto 28px',
           position: 'relative',
           zIndex: 2,
-          transition: 'transform 0.3s ease'
+          overflow: 'hidden'
         }}>
           <img
-            src="/wj-logo.png"
-            alt="WJ Wellness Spa - Brgy. Gaya-gaya, SJDM Bulacan"
+            src="/sparaya-logo.jpg"
+            alt="SPARAYA Wellness and Beauty Center"
             style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }}
           />
         </div>
@@ -68,21 +68,21 @@ export function LoginPage({ onLogin, notify }) {
             gap: '10px',
             marginBottom: '18px'
           }}>
-            <span style={{ width: '35px', height: '1px', background: 'linear-gradient(90deg, transparent, #d4af37)' }} />
-            <span style={{ color: '#d4af37', fontSize: '13px' }}>✦</span>
-            <span style={{ width: '35px', height: '1px', background: 'linear-gradient(90deg, #d4af37, transparent)' }} />
+            <span style={{ width: '35px', height: '1px', background: 'linear-gradient(90deg, transparent, #86efac)' }} />
+            <span style={{ color: '#86efac', fontSize: '13px' }}>🌿</span>
+            <span style={{ width: '35px', height: '1px', background: 'linear-gradient(90deg, #86efac, transparent)' }} />
           </div>
 
           <h2 style={{
-            fontSize: '1.75rem',
+            fontSize: '1.85rem',
             fontWeight: 800,
-            lineHeight: 1.4,
+            lineHeight: 1.35,
             letterSpacing: '-0.01em',
-            color: '#fffbf7',
+            color: '#f2f7f4',
             margin: '0 0 14px',
             fontFamily: "'Playfair Display', Georgia, serif"
           }}>
-            “A serene space for care.<br /><span style={{ color: '#f5d688', fontStyle: 'italic' }}>A clear space to manage.</span>”
+            “Your escape to <span style={{ color: '#86efac', fontStyle: 'italic' }}>tranquility</span> &amp; holistic care.”
           </h2>
 
           <div style={{
@@ -92,34 +92,34 @@ export function LoginPage({ onLogin, notify }) {
             padding: '6px 16px',
             borderRadius: '20px',
             background: 'rgba(255, 255, 255, 0.08)',
-            border: '1px solid rgba(212, 175, 55, 0.25)',
+            border: '1px solid rgba(134, 239, 172, 0.3)',
             marginBottom: '24px'
           }}>
             <span style={{
               fontSize: '0.78rem',
-              letterSpacing: '0.22em',
+              letterSpacing: '0.18em',
               fontWeight: 800,
-              color: '#fce4e8',
+              color: '#d1fae5',
               textTransform: 'uppercase'
             }}>
-              WJ WELLNESS SPA MANAGEMENT
+              SPARAYA MANAGEMENT PORTAL
             </span>
           </div>
 
           {/* DELICATE DIVIDER LINE */}
-          <div style={{ width: '100%', height: '1px', background: 'linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.4), transparent)', margin: '0 auto 18px' }} />
+          <div style={{ width: '100%', height: '1px', background: 'linear-gradient(90deg, transparent, rgba(134, 239, 172, 0.4), transparent)', margin: '0 auto 18px' }} />
 
-          <div style={{ fontSize: '0.82rem', letterSpacing: '0.12em', color: '#e8c9cf', fontWeight: 600, textTransform: 'uppercase', lineHeight: 1.8 }}>
-            <div>📍 2nd Floor JJMB Building, Brgy. Gaya-gaya, SJDM Bulacan</div>
+          <div style={{ fontSize: '0.82rem', letterSpacing: '0.08em', color: '#c8ded1', fontWeight: 600, textTransform: 'uppercase', lineHeight: 1.8 }}>
+            <div>📍 2nd Flr Brigino General Hospital Bldg, in front of SM San Jose, SJDM Bulacan</div>
             <div style={{
-              color: '#ffd54f',
+              color: '#86efac',
               fontWeight: 800,
               marginTop: '12px',
               paddingTop: '10px',
-              borderTop: '1px solid rgba(212, 175, 55, 0.25)',
-              letterSpacing: '0.14em'
+              borderTop: '1px solid rgba(134, 239, 172, 0.25)',
+              letterSpacing: '0.12em'
             }}>
-              📞 CONTACT US NOW: 0935-8548-741
+              📞 CONTACT US NOW: 0932 432 4742
             </div>
           </div>
         </div>
@@ -128,14 +128,14 @@ export function LoginPage({ onLogin, notify }) {
         <div className="login-panel-inner">
           <div className="mobile-login-brand">
             <div className="mobile-logo-card">
-              <img src="/wj-logo.png" alt="WJ Wellness Spa" className="brand-logo brand-logo-mobile" />
+              <img src="/sparaya-logo.jpg" alt="SPARAYA Wellness and Beauty Center" className="brand-logo brand-logo-mobile" style={{ borderRadius: '50%' }} />
             </div>
           </div>
 
           {/* PROMINENT CUSTOMER APPOINTMENT BOOKING BANNER */}
           <div className="client-callout-card" style={{
-            background: 'linear-gradient(135deg, #fffcfb 0%, #fdf2f3 100%)',
-            border: '1.5px solid #ebd0d5',
+            background: 'linear-gradient(135deg, #f8faf8 0%, #edf6f1 100%)',
+            border: '1.5px solid #c4ded0',
             borderRadius: '16px',
             padding: '18px 22px',
             marginBottom: '30px',
@@ -143,16 +143,16 @@ export function LoginPage({ onLogin, notify }) {
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '14px',
-            boxShadow: '0 8px 24px rgba(100, 16, 28, 0.06)'
+            boxShadow: '0 8px 24px rgba(35, 77, 56, 0.06)'
           }}>
             <div>
-              <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#911f31', letterSpacing: '0.1em', display: 'flex', alignItems: 'center', gap: '6px', textTransform: 'uppercase' }}>
-                <span style={{ color: '#d4af37' }}>✦</span> ONLINE RESERVATION
+              <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#2f6b4e', letterSpacing: '0.1em', display: 'flex', alignItems: 'center', gap: '6px', textTransform: 'uppercase' }}>
+                <span style={{ color: '#2f6b4e' }}>🌿</span> ONLINE RESERVATION
               </span>
-              <strong style={{ fontSize: '1.08rem', color: '#3b0b14', display: 'block', marginTop: '3px', fontFamily: "'Playfair Display', Georgia, serif" }}>
+              <strong style={{ fontSize: '1.08rem', color: '#183324', display: 'block', marginTop: '3px', fontFamily: "'Playfair Display', Georgia, serif" }}>
                 Looking to Book an Appointment?
               </strong>
-              <p style={{ margin: '3px 0 0', fontSize: '0.86rem', color: '#7a5a61' }}>
+              <p style={{ margin: '3px 0 0', fontSize: '0.86rem', color: '#4b6b58' }}>
                 Explore our full massage rituals and reserve online in seconds.
               </p>
             </div>
@@ -166,7 +166,7 @@ export function LoginPage({ onLogin, notify }) {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '8px',
-                background: 'linear-gradient(135deg, #881c2d 0%, #5e0d19 100%)',
+                background: 'linear-gradient(135deg, #234d38 0%, #2f6b4e 100%)',
                 color: '#ffffff',
                 padding: '11px 20px',
                 borderRadius: '12px',
@@ -174,7 +174,7 @@ export function LoginPage({ onLogin, notify }) {
                 fontWeight: 700,
                 whiteSpace: 'nowrap',
                 textDecoration: 'none',
-                boxShadow: '0 4px 16px rgba(111, 22, 36, 0.3)',
+                boxShadow: '0 4px 16px rgba(35, 77, 56, 0.3)',
                 transition: 'all 0.2s ease'
               }}
             >
@@ -189,7 +189,7 @@ export function LoginPage({ onLogin, notify }) {
             <label className="field-label">Email address</label>
             <div className="input-icon-wrap">
               <Mail size={19} />
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@wjwellness.com" required autoComplete="username" />
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="owner@sparaya.com" required autoComplete="username" />
             </div>
             <label className="field-label">Password</label>
             <div className="input-icon-wrap">
