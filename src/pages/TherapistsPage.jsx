@@ -123,8 +123,8 @@ export function TherapistsPage({ user, refreshKey, onChanged, notify }) {
         )}
       </div>
       <h3 style={{ fontSize: '1.15rem', fontWeight: 800, marginTop: '8px', marginBottom: '2px' }}>{t.name}</h3>
-      <p style={{ fontSize: '0.82rem', color: '#7a6064', marginBottom: '12px' }}>
-        {t.phone || 'No phone number'} <span>·</span> <span style={{ textTransform: 'capitalize', fontWeight: 600 }}>{t.gender || 'female'}</span>
+      <p style={{ fontSize: '0.82rem', color: 'var(--text-muted, #5e7a6a)', marginBottom: '12px' }}>
+        {t.phone || 'No phone number'}
       </p>
 
       {/* QUICK ATTENDANCE BUTTON */}
@@ -175,7 +175,7 @@ export function TherapistsPage({ user, refreshKey, onChanged, notify }) {
     <>
       <PageHeading
         title="Therapist management"
-        description="Manage therapist profiles, gender rosters, and live attendance (Mark ABSENT/PRESENT)."
+        description="Manage your SPARAYA therapist roster and live attendance (Mark ABSENT/PRESENT)."
         action={managers ? () => open() : null}
         actionLabel="Add therapist"
         actionIcon={UserRoundPlus}
@@ -183,35 +183,18 @@ export function TherapistsPage({ user, refreshKey, onChanged, notify }) {
       
       {loading ? (
         <LoadingLine />
-      ) : (
-        <>
-          {/* Female Therapists Section */}
-          <div style={{ marginBottom: '32px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-              <span style={{ fontSize: '1.25rem' }}>🌸</span>
-              <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-color, #2b1115)', letterSpacing: '0.02em', margin: 0 }}>
-                Female Therapists ({femaleTherapists.length})
-              </h2>
-            </div>
-            <div className="therapist-grid">
-              {femaleTherapists.map((t, i) => renderTherapistCard(t, i))}
-            </div>
+      ) : therapists.length > 0 ? (
+        <div style={{ marginBottom: '32px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
+            <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--brand-primary, #234d38)', letterSpacing: '0.02em', margin: 0 }}>
+              Branch Therapists ({therapists.length})
+            </h2>
           </div>
-
-          {/* Male Therapists Section */}
-          <div style={{ marginBottom: '32px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-              <span style={{ fontSize: '1.25rem' }}>🌿</span>
-              <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-color, #2b1115)', letterSpacing: '0.02em', margin: 0 }}>
-                Male Therapists ({maleTherapists.length})
-              </h2>
-            </div>
-            <div className="therapist-grid">
-              {maleTherapists.map((t, i) => renderTherapistCard(t, i))}
-            </div>
+          <div className="therapist-grid">
+            {therapists.map((t, i) => renderTherapistCard(t, i))}
           </div>
-        </>
-      )}
+        </div>
+      ) : null}
 
       {error && <InlineError message={error} />}
       {!loading && !therapists.length && (
@@ -221,8 +204,7 @@ export function TherapistsPage({ user, refreshKey, onChanged, notify }) {
       {showModal && (
         <Modal title={editing ? 'Edit therapist' : 'Add therapist'} subtitle="Keep the therapist profile up to date." onClose={() => setShowModal(false)}>
           <form onSubmit={save} className="modal-form">
-            <Field label="Therapist name" required value={form.name} onChange={(v) => setForm({ ...form, name: v })} placeholder="Full name (e.g. STEPHEN, QUEEN)" />
-            <Field label="Gender" type="select" required value={form.gender} onChange={(v) => setForm({ ...form, gender: v })} options={[{ value: 'female', label: 'Female' }, { value: 'male', label: 'Male' }]} />
+            <Field label="Therapist name" required value={form.name} onChange={(v) => setForm({ ...form, name: v })} placeholder="e.g. Therapist 1" />
             <Field label="Contact number (11 digits)" value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} placeholder="09XXXXXXXXX" />
             <div className="modal-actions">
               <button type="button" className="secondary-button" onClick={() => setShowModal(false)}>Cancel</button>

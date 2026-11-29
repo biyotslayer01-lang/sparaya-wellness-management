@@ -59,7 +59,7 @@ const safeEqual = (a, b) => {
 
 app.get('/api/health', (_req, res) => res.json({
   status: 'ok',
-  application: 'WJ Wellness Spa Management System',
+  application: 'SPARAYA Wellness and Beauty Center Management System',
   mailer: {
     live: Boolean(process.env.GMAIL_USER && (process.env.GMAIL_PASS || process.env.GMAIL_APP_PASSWORD)),
     user: process.env.GMAIL_USER ? process.env.GMAIL_USER.replace(/(.{3})(.*)(@.*)/, '$1***$3') : null

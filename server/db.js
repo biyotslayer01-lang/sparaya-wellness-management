@@ -156,33 +156,22 @@ try {
   // columns already exist
 }
 
-// Ensure the exact WJ Wellness Spa therapist roster exists and is configured
+// Ensure SPARAYA Wellness therapist roster is clean (Therapist 1, 2, 3)
 try {
-  const maleTherapists = ['STEPHEN', 'PAUL', 'JEROME', 'JAME', 'DYLAN', 'KYLE', 'TERRENCE'];
-  const femaleTherapists = ['QUEEN', 'ALLIAH', 'ROSE', 'ELLA', 'CHELSEA', 'CLAIRE'];
+  const oldNames = ['STEPHEN', 'PAUL', 'JEROME', 'JAME', 'DYLAN', 'KYLE', 'TERRENCE', 'QUEEN', 'ALLIAH', 'ROSE', 'ELLA', 'CHELSEA', 'CLAIRE'];
+  const placeholders = oldNames.map(() => '?').join(',');
+  db.prepare(`DELETE FROM therapists WHERE UPPER(name) IN (${placeholders}) OR name LIKE '%chynita%'`).run(...oldNames);
 
+  const defaultTherapists = ['Therapist 1', 'Therapist 2', 'Therapist 3'];
   const findTherapist = db.prepare('SELECT id FROM therapists WHERE UPPER(name) = ?');
   const insertTherapist = db.prepare('INSERT INTO therapists (name, phone, gender, is_absent, active) VALUES (?, ?, ?, 0, 1)');
-  const updateTherapist = db.prepare('UPDATE therapists SET gender = ?, active = 1 WHERE UPPER(name) = ?');
 
-  // Permanently purge any old numbered therapists ("Therapist 1", "Therapist 2", etc.) or test records
-  db.exec("DELETE FROM therapists WHERE name LIKE 'Therapist %' OR name LIKE '%chynita%'");
-
-  for (const name of maleTherapists) {
-    const row = findTherapist.get(name);
-    if (!row) {
-      insertTherapist.run(name, '', 'male');
-    } else {
-      updateTherapist.run('male', name);
-    }
-  }
-
-  for (const name of femaleTherapists) {
-    const row = findTherapist.get(name);
-    if (!row) {
-      insertTherapist.run(name, '', 'female');
-    } else {
-      updateTherapist.run('female', name);
+  const totalNow = db.prepare('SELECT COUNT(*) AS count FROM therapists').get().count;
+  if (totalNow === 0) {
+    for (const name of defaultTherapists) {
+      if (!findTherapist.get(name.toUpperCase())) {
+        insertTherapist.run(name, '', 'female');
+      }
     }
   }
 } catch (e) {
