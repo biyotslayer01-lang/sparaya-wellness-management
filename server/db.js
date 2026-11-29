@@ -189,31 +189,71 @@ try {
   console.error('Error synchronizing therapists:', e);
 }
 
-// Ensure all WJ Wellness Spa services exist and are active
+// Ensure all SPARAYA Wellness & Beauty Center services exist and are active
 try {
-  const defaultServices = [
-    ['WJ Back Massage', 'Relieves tension and muscle tightness in the upper and lower back.', 300, 30],
-    ['WJ Signature Massage', 'Our flagship full body combination massage blending Swedish strokes, Shiatsu acupressure, and gentle stretches.', 500, 60],
-    ['WJ Premium Massage', 'Premium full body therapeutic massage with customized pressure and soothing oils.', 800, 90],
-    ['WJ Deluxe Massage +ventosa', 'Deep therapeutic massage paired with traditional heated cup suction ventosa.', 800, 90],
-    ['WJ Luxury Massage +body scrub', 'Full body relaxation massage combined with an exfoliating herbal body scrub.', 900, 90],
-    ['WJ Executive Massage +hot stone', 'Soothing full body massage using smooth heated basalt stones to melt away deep tension.', 900, 90],
-    ['WJ Superior Massage Package 1', 'Combination package including Signature Massage, Ventosa, and Ear Candling.', 1200, 120],
-    ['WJ Superior Package 2', 'Ultimate rejuvenation package: Full Body Scrub, Hot Stone Therapy, and Signature Massage.', 1300, 120],
-    ['Couples Massage', 'Synchronized full-body massage for two in a private room.', 1000, 60],
-    ['Deep Tissue', 'Targeted firm pressure targeting deep muscle layers, chronic knots, and tension.', 900, 60],
-    ['Foot Reflex', 'Relaxing foot treatment targeting acupressure points to improve circulation and reduce stress.', 400, 60],
-    ['Ear Candling', 'Gentle holistic ear cleansing that promotes relaxation and relieves sinus pressure.', 250, 30],
-    ['Ventosa', 'Traditional cupping therapy to relieve trapped body coldness, fatigue, and stiffness.', 300, 30],
-    ['Body Scrub', 'Deep skin exfoliation removing dead skin cells and leaving skin soft, smooth, and glowing.', 400, 45],
-    ['Hot Stone', 'Warm volcanic basalt stone treatment promoting deep muscle relaxation and circulation.', 400, 45]
+  const sparayaServices = [
+    // Early Bird & Evening Signatures
+    ['Early Bird Signature Tranquility (8-10 AM)', 'Special morning promo: 60 minutes Signature Tranquility Massage experience.', 149, 60],
+    ['Early Bird Signature Tranquility (10-12 NN)', 'Midday special promo: 60 minutes Signature Tranquility Massage.', 199, 60],
+    ['Early Bird Signature Tranquility (12-3 PM)', 'Afternoon promo: 60 minutes Signature Tranquility Massage.', 299, 60],
+    ['Evening Signature Experience (60 Mins)', 'Includes your choice of Ventosa Therapy or Double Hot Stone. Pure tranquil relaxation.', 399, 60],
+    ['Evening Signature Experience (90 Mins)', '90-minute evening experience with Ventosa Therapy or Double Hot Stone.', 599, 90],
+    ['Evening Signature Experience (120 Mins)', 'Full 2 hours evening experience with Ventosa Therapy or Double Hot Stone.', 699, 120],
+    
+    // Packages & Rituals
+    ['SPARAYA Wellness Package (All-in-One)', '90 mins Touch of Sparaya Full Body Massage + 15 mins Sauna + Full Body Scrub.', 999, 120],
+    ['Body Scrub (Exfoliate Natural Salts)', 'Experience the art of self care with purifying natural exfoliating body salts.', 399, 45],
+    ['Sauna Session (15 Mins)', '15-minute soothing detoxifying sauna experience.', 199, 15],
+
+    // Restorative Massage Rituals
+    ['Head & Neck Back Relief (30 Mins)', 'Targeted tension release for tired head, neck, and upper back muscles.', 249, 30],
+    ['Head & Neck Back Relief (60 Mins)', 'Comprehensive 1-hour relief for chronic neck, shoulder, and back tension.', 299, 60],
+    ['Foot Wellness (30 Mins)', 'Refreshing acupressure foot soak and relaxing massage.', 199, 30],
+    ['Foot Wellness (60 Mins)', 'Deep 60-minute relaxing foot massage and circulation therapy.', 249, 60],
+    ['Hand Reflexology (30 Mins)', 'Targeted acupressure pressure points for tired palms and arms.', 300, 30],
+    ['Hand Reflexology (60 Mins)', 'Comprehensive 1-hour hand and arm restorative therapy.', 400, 60],
+    ['Foot Reflexology (30 Mins)', 'Authentic reflex zone therapy to relieve bodily fatigue.', 300, 30],
+    ['Foot Reflexology (60 Mins)', 'Full 60-minute therapeutic foot reflexology.', 600, 60],
+
+    // Japanese Headspa
+    ['Japanese Headspa Experience (40 Mins)', 'Signature water-halo scalp cleanse, steam mist, and soothing head massage.', 999, 40],
+    ['Japanese Headspa with Ritual Facial', 'Deep scalp renewal combined with an invigorating custom facial ritual.', 1249, 70],
+    ['Japanese Headspa with Facial & Foot Therapy', 'The complete crown-to-toe relaxation: Headspa, Facial, and Foot Therapy.', 1499, 90],
+    ['Japanese Headspa with Facial & Diamond Peel', 'Luxurious headspa treatment paired with deep diamond peel skin resurfacing.', 1699, 90],
+
+    // Facial Rituals & Skin
+    ['Essential Facial Ritual', 'Deep cleansing facial with gentle extraction (pricking).', 249, 45],
+    ['Radiance Facial Ritual', 'Basic facial, facial mask, and LED Face Therapy with whitening benefits.', 499, 60],
+    ['Luminous Renewal Facial Ritual', 'Basic facial, Diamond Peel, facial mask, and LED Face Therapy.', 699, 75],
+    ['Unlimited Warts Removal (Face & Neck)', 'Comprehensive cauterization removal for clear, smooth skin.', 1999, 60],
+    ['Warts Removal (1st 30pcs)', 'Specialized treatment for the first 30 individual warts.', 500, 30],
+
+    // Specialty & Add-ons
+    ['Ventosa Therapy (Add-on)', 'Traditional cupping therapy to relieve coldness and muscle stiffness.', 199, 30],
+    ['Back Hot Stone (Add-on)', 'Heated basalt stones applied to relieve localized back tension.', 99, 20],
+    ['Double Hot Stone (Add-on)', 'Warm volcanic basalt stone treatment along the full back and spine.', 199, 30],
+    ['Iteracare Treatment (Add-on)', 'Terahertz frequency light and heat energy therapy for deep cellular relief.', 349, 30],
+    ['Ear Candling', 'Gentle holistic ear cleansing that promotes relaxation and relieves pressure.', 150, 30],
+
+    // Nails, Lashes & Waxing
+    ['Classic Manicure', 'Careful cuticle grooming, nail shaping, and clean polish.', 170, 30],
+    ['Classic Pedicure', 'Foot nail care, cuticle cleansing, and soothing polish.', 199, 30],
+    ['Footspa Classic', 'Relaxing foot scrub, soak, and callus softening.', 249, 45],
+    ['Wellness Combo (Mani + Pedi + Footspa)', 'All-in-one foot and nail renewal package.', 599, 75],
+    ['Gel Manicure', 'Long-lasting chip-free gel nail polish application.', 499, 45],
+    ['Soft Gel Extension', 'Full natural-looking gel nail extensions.', 1299, 90],
+    ['Classic Lashes', 'Natural single lash extension for everyday elegance.', 499, 60],
+    ['Volume Lashes', 'Fuller, glamorous multi-lash fan extensions.', 799, 90],
+    ['Eyelash Perming with Tint', 'Lash curl lift and tinting treatment for wide, awake eyes.', 499, 45],
+    ['Underarm Waxing', 'Clean and gentle hot wax hair removal.', 399, 20],
+    ['Brazilian Wax', 'Full intimate hair removal with soothing post-wax serum.', 899, 45]
   ];
 
   const findSvc = db.prepare('SELECT id FROM services WHERE UPPER(name) = ?');
   const insertSvc = db.prepare('INSERT INTO services (name, description, price, duration_minutes, active) VALUES (?, ?, ?, ?, 1)');
   const updateSvc = db.prepare('UPDATE services SET price = ?, duration_minutes = ?, active = 1 WHERE UPPER(name) = ?');
 
-  for (const [name, desc, price, dur] of defaultServices) {
+  for (const [name, desc, price, dur] of sparayaServices) {
     const row = findSvc.get(name.toUpperCase());
     if (!row) {
       insertSvc.run(name, desc, price, dur);
@@ -225,14 +265,14 @@ try {
   console.error('Error synchronizing services:', e);
 }
 
-// Ensure only Business Owner exists as default user (remove System Administrator placeholder)
+// Ensure SPARAYA Business Owner exists as default user
 try {
   db.exec("DELETE FROM users WHERE email LIKE '%admin%' OR role = 'admin'");
   const existingUsers = db.prepare('SELECT COUNT(*) AS count FROM users').get().count;
   if (existingUsers === 0) {
     const insertUser = db.prepare(`INSERT INTO users (full_name,email,password_hash,role,therapist_id) VALUES (?,?,?,?,?)`);
     const hash = (password) => bcrypt.hashSync(password, 12);
-    insertUser.run('Business Owner', 'owner@wjwellness.com', hash('Owner@123'), 'owner', null);
+    insertUser.run('Sparaya Owner', 'owner@sparaya.com', hash('Sparaya@2026'), 'owner', null);
   }
 } catch (e) {
   console.error('Error synchronizing users:', e);

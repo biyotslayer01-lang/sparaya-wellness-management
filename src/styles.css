@@ -6,66 +6,66 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 
-  /* LIGHT THEME VARIABLES (Default) */
-  --bg-body: #fbf7f6;
+  /* LIGHT THEME VARIABLES (SPARAYA Natural Botanical Green) */
+  --bg-body: #f8faf8;
   --bg-card: #ffffff;
-  --bg-card-alt: #fdf5f6;
+  --bg-card-alt: #f1f6f2;
   --bg-header: #ffffff;
-  --border-color: #ebdcdb;
-  --border-color-light: #f5ebea;
-  --text-primary: #2b181b;
-  --text-secondary: #5a4045;
-  --text-muted: #785a5f;
-  --brand-primary: #54111d;
-  --brand-secondary: #8e2031;
-  --brand-accent: #c99846;
-  --chip-bg: #fcedef;
-  --chip-color: #6d1421;
-  --chip-border: #ebcad0;
+  --border-color: #d8e5db;
+  --border-color-light: #e8f0ea;
+  --text-primary: #183324;
+  --text-secondary: #3b5747;
+  --text-muted: #5e7a6a;
+  --brand-primary: #234d38;
+  --brand-secondary: #2f6b4e;
+  --brand-accent: #c29d59;
+  --chip-bg: #eaf3ed;
+  --chip-color: #1e4d35;
+  --chip-border: #c4ded0;
 
-  --forest: #54111d;
-  --forest-light: #731828;
-  --emerald: #942234;
-  --sage: #b35667;
-  --sage-light: #f7e9ec;
-  --cream: #fffaf8;
-  --gold: #c99846;
-  --ink: #2b181b;
-  --muted: #785a5f;
-  --line: #ebdcdb;
+  --forest: #234d38;
+  --forest-light: #2f6b4e;
+  --emerald: #39825e;
+  --sage: #5b9b77;
+  --sage-light: #eef6f1;
+  --cream: #fafcfb;
+  --gold: #c29d59;
+  --ink: #183324;
+  --muted: #5e7a6a;
+  --line: #d8e5db;
   --white: #ffffff;
-  --shadow: 0 10px 30px rgba(84, 17, 29, 0.08);
+  --shadow: 0 10px 30px rgba(35, 77, 56, 0.08);
 }
 
 [data-theme='dark'] {
-  --bg-body: #12080a;
-  --bg-card: #1c0e12;
-  --bg-card-alt: #261318;
-  --bg-header: #180c10;
-  --border-color: #3d1b22;
-  --border-color-light: #2d1419;
-  --text-primary: #fcf4f5;
-  --text-secondary: #dbc2c6;
-  --text-muted: #bda0a5;
-  --brand-primary: #ffd54f;
-  --brand-secondary: #ff708f;
-  --brand-accent: #f0c05a;
-  --chip-bg: #2d1419;
-  --chip-color: #f7b2c0;
-  --chip-border: #4d1c25;
+  --bg-body: #0d1712;
+  --bg-card: #13221b;
+  --bg-card-alt: #1a2e24;
+  --bg-header: #111e17;
+  --border-color: #243d31;
+  --border-color-light: #1c3227;
+  --text-primary: #f2f7f4;
+  --text-secondary: #c8ded1;
+  --text-muted: #9ab8a5;
+  --brand-primary: #86efac;
+  --brand-secondary: #4ade80;
+  --brand-accent: #fde047;
+  --chip-bg: #1c3227;
+  --chip-color: #86efac;
+  --chip-border: #2e5241;
 
-  --forest: #ff859c;
-  --forest-light: #ff9cb0;
-  --emerald: #f0c05a;
-  --sage: #e8a8b5;
-  --sage-light: #2b1218;
-  --cream: #180c10;
-  --gold: #ffd54f;
-  --ink: #fcf4f5;
-  --muted: #bda0a5;
-  --line: #3d1b22;
-  --white: #1c0e12;
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  --forest: #86efac;
+  --forest-light: #a7f3d0;
+  --emerald: #fde047;
+  --sage: #6ee7b7;
+  --sage-light: #162920;
+  --cream: #111e17;
+  --gold: #fde047;
+  --ink: #f2f7f4;
+  --muted: #9ab8a5;
+  --line: #243d31;
+  --white: #13221b;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
 }
 
 * {

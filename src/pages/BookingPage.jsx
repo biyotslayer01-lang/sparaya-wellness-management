@@ -1,36 +1,54 @@
 import React, { useState } from 'react';
-import { ArrowRight, Clock3, ShieldCheck, Check, AlertCircle, DoorOpen, User, Users } from 'lucide-react';
+import { 
+  ArrowRight, Clock3, ShieldCheck, Check, AlertCircle, Sparkles, 
+  Phone, MapPin, Calendar, Heart, Award, Star, Scissors, 
+  ChevronRight, Compass, MessageCircle, ExternalLink, Leaf
+} from 'lucide-react';
 import { Field, MapPinIcon, useApiData } from '../components/Common';
 import { api, money, todayString } from '../api';
 import { ThemeToggle } from '../context/ThemeContext';
 
 const SERVICE_IMAGES = {
-  // Specific treatments
+  // Headspa
+  'headspa': '/samples/headspa-scalp.jpg',
+  'japanese': '/samples/headspa-scalp.jpg',
+  // Lashes
+  'lash': '/samples/lash-extensions.jpg',
+  'lashes': '/samples/lash-extensions.jpg',
+  // Waxing
+  'wax': '/samples/waxing-body.jpg',
+  'waxing': '/samples/waxing-body.jpg',
+  // Facials & Warts
+  'facial': '/samples/massage-facial-glow.jpg',
+  'warts': '/samples/massage-facial-glow.jpg',
+  'radiance': '/samples/massage-facial-glow.jpg',
+  'luminous': '/samples/massage-facial-glow.jpg',
+  'peel': '/samples/massage-facial.jpg',
+  // Signatures & Packages
+  'tranquility': '/samples/massage-signature.jpg',
+  'early bird': '/samples/massage-signature.jpg',
+  'evening': '/samples/massage-spa-wellness.jpg',
+  'package': '/samples/massage-spa-wellness.jpg',
+  'sparaya': '/samples/massage-signature.jpg',
+  // Massages
   'back': '/samples/massage-back.jpg',
-  'signature': '/samples/massage-signature.jpg',
-  'premium': '/samples/massage-swedish.jpg',
+  'head & neck': '/samples/massage-back.jpg',
   'hot stone': '/samples/massage-hotstone.jpg',
   'stone': '/samples/massage-hotstone.jpg',
-  'executive': '/samples/massage-hotstone.jpg',
   'ventosa': '/samples/prod-compress.jpg',
-  'deluxe': '/samples/prod-compress.jpg',
   'scrub': '/samples/massage-scrub.jpg',
-  'luxury': '/samples/massage-scrub.jpg',
-  'superior': '/samples/massage-spa-wellness.jpg',
-  'couples': '/samples/massage-spa-wellness.jpg',
-  'deep tissue': '/samples/massage-back.jpg',
-  'tissue': '/samples/massage-back.jpg',
-  'deep': '/samples/massage-back.jpg',
-  'foot reflex': '/samples/massage-footspa.jpg',
+  'sauna': '/samples/prod-compress.jpg',
+  // Hands & Feet
+  'reflexology': '/samples/massage-footspa.jpg',
   'foot': '/samples/massage-footspa.jpg',
-  'reflex': '/samples/massage-footspa.jpg',
-  'ear candling': '/samples/massage-ear-candling.jpg',
-  'candling': '/samples/massage-ear-candling.jpg',
-  'ear': '/samples/massage-ear-candling.jpg',
-  'facial': '/samples/massage-facial-glow.jpg',
-  'glow': '/samples/massage-facial-glow.jpg',
+  'hand': '/samples/massage-footspa.jpg',
   'manicure': '/samples/massage-manicure.jpg',
-  'pedicure': '/samples/massage-pedicure.jpg'
+  'pedicure': '/samples/massage-pedicure.jpg',
+  'nail': '/samples/massage-manicure.jpg',
+  'gel': '/samples/massage-manicure.jpg',
+  // Addons
+  'ear candling': '/samples/massage-ear-candling.jpg',
+  'iteracare': '/samples/prod-oil.jpg'
 };
 
 function getServiceImage(name = '') {
@@ -41,9 +59,22 @@ function getServiceImage(name = '') {
   return '/samples/massage-signature.jpg';
 }
 
+const CATEGORIES = [
+  'All Rituals',
+  'Early Bird & Evening Promos',
+  'Wellness Packages',
+  'Japanese Headspa',
+  'Facial Rituals & Warts',
+  'Restorative Massage',
+  'Hand & Foot Reflexology',
+  'Nails, Lashes & Waxing'
+];
+
 export function BookingPage({ notify }) {
   const { data: serviceData, loading: servicesLoading } = useApiData('/api/public/services', 0);
   const { data: therapistData } = useApiData('/api/public/therapists', 0);
+  const [selectedCategory, setSelectedCategory] = useState('All Rituals');
+  
   const [form, setForm] = useState({
     full_name: '',
     phone: '',
@@ -65,49 +96,50 @@ export function BookingPage({ notify }) {
 
   const handleSelectServiceCard = (service) => {
     update('service_id', String(service.id));
-    const formElem = document.getElementById('booking-form-card');
+    const formElem = document.getElementById('reservation-section');
     if (formElem) {
       formElem.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
-  // Price calculation
   const selectedService = services.find((s) => String(s.id) === String(form.service_id));
   const servicePrice = Number(selectedService?.price || 0);
   const roomPrice = form.has_room ? 100 : 0;
   const estimatedTotal = servicePrice + roomPrice;
   const estimatedDuration = selectedService?.duration_minutes || 60;
 
-  // Check 2:00 PM to 3:00 AM operating hours
-  const checkTimeValidity = (timeStr, duration = 60) => {
-    if (!timeStr || !/^([01]\d|2[0-3]):[0-5]\d$/.test(timeStr)) return { valid: false, reason: 'Please select a valid time.' };
-    const [h, m] = timeStr.split(':').map(Number);
-    const startMins = h < 6 ? (h + 24) * 60 + m : h * 60 + m;
-    const endMins = startMins + duration;
-    const openMins = 14 * 60; // 2:00 PM
-    const closeMins = 27 * 60; // 3:00 AM next morning
-
-    if (startMins < openMins) {
-      return {
-        valid: false,
-        reason: 'We open at 2:00 PM. Please select a time between 2:00 PM and 3:00 AM.'
-      };
+  // Filter services by category
+  const filteredServices = services.filter((s) => {
+    if (selectedCategory === 'All Rituals') return true;
+    const name = s.name.toLowerCase();
+    if (selectedCategory === 'Early Bird & Evening Promos') {
+      return name.includes('early bird') || name.includes('evening');
     }
-    if (endMins > closeMins) {
-      return {
-        valid: false,
-        reason: `Our branch closes at 3:00 AM. For this ${duration}-minute session, please book at or before ${Math.floor((closeMins - duration) / 60) > 23 ? `${String(Math.floor((closeMins - duration) / 60) - 24).padStart(2, '0')}:${String((closeMins - duration) % 60).padStart(2, '0')} AM` : `${String(Math.floor((closeMins - duration) / 60)).padStart(2, '0')}:${String((closeMins - duration) % 60).padStart(2, '0')}`}.`
-      };
+    if (selectedCategory === 'Wellness Packages') {
+      return name.includes('package') || name.includes('sauna') || name.includes('scrub');
     }
-    return { valid: true };
-  };
-
-  const timeValidity = checkTimeValidity(form.start_time, estimatedDuration);
+    if (selectedCategory === 'Japanese Headspa') {
+      return name.includes('headspa') || name.includes('japanese');
+    }
+    if (selectedCategory === 'Facial Rituals & Warts') {
+      return name.includes('facial') || name.includes('warts') || name.includes('luminous') || name.includes('radiance');
+    }
+    if (selectedCategory === 'Restorative Massage') {
+      return name.includes('relief') || name.includes('back') || name.includes('stone') || name.includes('ventosa') || name.includes('iteracare');
+    }
+    if (selectedCategory === 'Hand & Foot Reflexology') {
+      return name.includes('reflexology') || name.includes('foot wellness') || name.includes('hand reflexology');
+    }
+    if (selectedCategory === 'Nails, Lashes & Waxing') {
+      return name.includes('manicure') || name.includes('pedicure') || name.includes('footspa') || name.includes('gel') || name.includes('lashes') || name.includes('wax') || name.includes('tint');
+    }
+    return true;
+  });
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!timeValidity.valid) {
-      notify(timeValidity.reason, 'error');
+    if (!form.service_id) {
+      notify('Please select a service or package ritual first.', 'error');
       return;
     }
     const cleanPhone = form.phone.replace(/\D/g, '');
@@ -122,7 +154,7 @@ export function BookingPage({ notify }) {
         body: JSON.stringify({ ...form, phone: cleanPhone, notes: form.notes })
       });
       setComplete(true);
-      notify('Appointment request sent successfully!');
+      notify('Appointment request received! Check your email for confirmation.');
     } catch (err) {
       notify(err.message, 'error');
     } finally {
@@ -131,721 +163,866 @@ export function BookingPage({ notify }) {
   };
 
   return (
-    <div className="booking-page">
-      {/* BRAND HEADER */}
-      <header className="booking-header">
-        <a href="/" className="booking-brand" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{
-            background: '#ffffff',
-            width: '64px',
-            height: '64px',
-            borderRadius: '50%',
-            padding: '4px',
-            boxShadow: '0 4px 16px rgba(90,15,25,0.18), 0 0 0 2px rgba(197, 160, 89, 0.4)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0
-          }}>
-            <img
-              src="/wj-logo.png"
-              alt="WJ Wellness Spa"
-              style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }}
-            />
+    <div className="sparaya-booking-page" style={{ minHeight: '100vh', background: 'var(--bg-body, #f8faf8)', color: 'var(--text-primary, #183324)' }}>
+      
+      {/* 1. TOP ANNOUNCEMENT BANNER */}
+      <div style={{ background: 'linear-gradient(90deg, #1b3d2b 0%, #2f6b4e 100%)', color: '#e8f5ec', padding: '10px 16px', fontSize: '0.86rem', textAlign: 'center', fontWeight: 600, letterSpacing: '0.03em', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', flexWrap: 'wrap' }}>
+        <span>🌿 <strong>EARLY BIRD PROMO:</strong> Signature Tranquility Massage starting at only ₱149 (8:00 AM – 10:00 AM)</span>
+        <a href="#services-menu" style={{ color: '#fde047', textDecoration: 'underline', fontWeight: 700, marginLeft: '6px' }}>View Promos ➔</a>
+      </div>
+
+      {/* 2. NAVIGATION BAR */}
+      <nav style={{ background: 'var(--bg-card, #ffffff)', borderBottom: '1px solid var(--border-color, #d8e5db)', position: 'sticky', top: 0, zIndex: 100, backdropFilter: 'blur(10px)', boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
+        <div style={{ maxWidth: '1240px', margin: '0 auto', padding: '14px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
+          
+          {/* Logo & Brand Identity */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+            <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'linear-gradient(135deg, #234d38 0%, #39825e 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ffffff', boxShadow: '0 4px 12px rgba(35,77,56,0.25)' }}>
+              <Leaf size={24} />
+            </div>
+            <div>
+              <div style={{ fontFamily: 'Georgia, serif', fontSize: '1.45rem', fontWeight: 800, color: 'var(--brand-primary, #234d38)', letterSpacing: '0.04em', lineHeight: 1.1 }}>
+                SPARAYA
+              </div>
+              <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--brand-secondary, #2f6b4e)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                Wellness and Beauty Center
+              </div>
+            </div>
           </div>
+
+          {/* Quick Nav Links & Actions */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+            <a href="#services-menu" className="nav-menu-link" style={{ textDecoration: 'none', color: 'var(--text-secondary, #3b5747)', fontWeight: 600, fontSize: '0.92rem', padding: '6px 12px' }}>
+              Treatments
+            </a>
+            <a href="#how-it-works" className="nav-menu-link" style={{ textDecoration: 'none', color: 'var(--text-secondary, #3b5747)', fontWeight: 600, fontSize: '0.92rem', padding: '6px 12px' }}>
+              How It Works
+            </a>
+            <a href="#branch-location" className="nav-menu-link" style={{ textDecoration: 'none', color: 'var(--text-secondary, #3b5747)', fontWeight: 600, fontSize: '0.92rem', padding: '6px 12px' }}>
+              Location
+            </a>
+            <a 
+              href="#reservation-section" 
+              style={{
+                background: 'linear-gradient(135deg, #234d38 0%, #2f6b4e 100%)',
+                color: '#ffffff',
+                padding: '10px 20px',
+                borderRadius: '12px',
+                fontWeight: 700,
+                fontSize: '0.9rem',
+                textDecoration: 'none',
+                boxShadow: '0 4px 14px rgba(35,77,56,0.3)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px'
+              }}
+            >
+              Book Now ➔
+            </a>
+            <ThemeToggle />
+          </div>
+        </div>
+      </nav>
+
+      {/* 3. HERO SECTION (Inspired by massagebyy.me aesthetic, customized for SPARAYA) */}
+      <section style={{ position: 'relative', overflow: 'hidden', padding: '70px 20px 80px', background: 'radial-gradient(circle at 80% 20%, rgba(91,155,119,0.12) 0%, transparent 60%), linear-gradient(180deg, var(--bg-card-alt, #f1f6f2) 0%, var(--bg-body, #f8faf8) 100%)' }}>
+        <div style={{ maxWidth: '1240px', margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '40px', alignItems: 'center' }}>
+          
+          {/* Left Column: Copy & Value Proposition */}
           <div>
-            <strong style={{ fontSize: '1.25rem', color: '#4a0d18', fontWeight: 900, letterSpacing: '0.02em', display: 'block', lineHeight: 1.2 }}>
-              WJ Wellness Spa
-            </strong>
-            <span style={{ fontSize: '0.8rem', color: '#881c2d', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-              Home / Hotel Service &amp; Branch
-            </span>
-          </div>
-        </a>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
-          <ThemeToggle />
-          <div className="branch-chip" style={{ margin: 0, background: '#fcedef', color: '#6d1421', borderColor: '#ebcad0' }}>
-            <span className="branch-dot" /> BRGY. GAYA-GAYA, SJDM
-          </div>
-          <a
-            className="booking-staff-link"
-            href="#dashboard"
-            onClick={(e) => {
-              e.preventDefault();
-              window.location.hash = '#dashboard';
-            }}
-          >
-            Staff login <ArrowRight size={17} />
-          </a>
-        </div>
-      </header>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'var(--chip-bg, #eaf3ed)', color: 'var(--brand-primary, #234d38)', border: '1px solid var(--chip-border, #c4ded0)', borderRadius: '30px', padding: '6px 14px', fontSize: '0.82rem', fontWeight: 800, marginBottom: '18px' }}>
+              <Sparkles size={15} color="#234d38" />
+              <span>PREMIUM SAN JOSE DEL MONTE SANCTUARY</span>
+            </div>
+            
+            <h1 style={{ fontFamily: 'Georgia, serif', fontSize: 'clamp(2.3rem, 5vw, 3.4rem)', lineHeight: 1.15, fontWeight: 800, color: 'var(--brand-primary, #234d38)', margin: '0 0 20px' }}>
+              Experience the True Art of <span style={{ color: '#2f6b4e', fontStyle: 'italic' }}>Holistic Wellness</span> &amp; Beauty
+            </h1>
+            
+            <p style={{ fontSize: '1.08rem', lineHeight: 1.65, color: 'var(--text-secondary, #3b5747)', marginBottom: '30px', maxWidth: '540px' }}>
+              From rejuvenating <strong>Signature Tranquility Massages</strong> and authentic <strong>Japanese Headspa</strong> rituals, to skin-refining facials and lash artistry. Reserve your serene escape in minutes.
+            </p>
 
-      {/* SAMPLE SERVICES MENU */}
-      <section style={{ maxWidth: '1220px', margin: '30px auto 10px', width: '100%', padding: '0 16px' }}>
-        <div style={{ textAlign: 'center', marginBottom: '26px' }}>
-          <span className="section-kicker" style={{ fontSize: '0.9rem', color: 'var(--brand-secondary, #911f31)' }}>EXCLUSIVE MENU &amp; PACKAGES</span>
-          <h2 style={{ fontSize: '2.1rem', fontWeight: 800, margin: '6px 0 8px' }}>
-            WJ Wellness Spa Services &amp; Packages
-          </h2>
-          <p style={{ color: 'var(--text-muted, #73575c)', fontSize: '1rem', maxWidth: '650px', margin: '0 auto' }}>
-            Home &amp; Hotel Service (+200 Min Transpo Tungko-Muzon) &amp; Branch Service. Click any service card below to pre-fill your reservation.
-          </p>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '24px', marginBottom: '45px' }}>
-          {services.map((svc, idx) => {
-            const isSelected = String(form.service_id) === String(svc.id);
-            const serviceImg = getServiceImage(svc.name);
-            return (
-              <div
-                key={svc.id}
-                onClick={() => handleSelectServiceCard(svc)}
-                className={`service-card-interactive ${isSelected ? 'selected' : ''}`}
+            <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', marginBottom: '35px' }}>
+              <a 
+                href="#reservation-section" 
                 style={{
-                  borderRadius: '20px',
-                  overflow: 'hidden',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  position: 'relative',
-                  transform: isSelected ? 'translateY(-3px)' : 'none'
+                  background: 'linear-gradient(135deg, #234d38 0%, #2f6b4e 100%)',
+                  color: '#ffffff',
+                  padding: '14px 28px',
+                  borderRadius: '14px',
+                  fontWeight: 800,
+                  fontSize: '1rem',
+                  textDecoration: 'none',
+                  boxShadow: '0 6px 20px rgba(35,77,56,0.3)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px'
                 }}
               >
-                {/* SAMPLE PICTURE WITH LOGO STAMP & GRADIENT OVERLAY */}
-                <div style={{ position: 'relative', height: '175px', width: '100%', overflow: 'hidden', background: '#3b0b13' }}>
-                  <img
-                    src={serviceImg}
-                    alt={svc.name}
-                    className="service-card-img"
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'cover',
-                      display: 'block',
-                      transition: 'transform 0.45s cubic-bezier(0.16, 1, 0.3, 1)'
-                    }}
-                  />
-                  <div style={{
-                    position: 'absolute',
-                    inset: 0,
-                    background: 'linear-gradient(to top, rgba(59, 11, 19, 0.88) 0%, rgba(59, 11, 19, 0.2) 55%, transparent 100%)'
-                  }} />
+                Book Your Ritual Now <ArrowRight size={18} />
+              </a>
+              <a 
+                href="tel:09324324742" 
+                style={{
+                  background: 'var(--bg-card, #ffffff)',
+                  color: 'var(--brand-primary, #234d38)',
+                  border: '1.5px solid var(--border-color, #d8e5db)',
+                  padding: '14px 22px',
+                  borderRadius: '14px',
+                  fontWeight: 700,
+                  fontSize: '0.98rem',
+                  textDecoration: 'none',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px'
+                }}
+              >
+                <Phone size={18} /> 0932 432 4742
+              </a>
+            </div>
 
-                  {/* Official WJ Logo Stamp - Circular */}
-                  <div style={{
-                    position: 'absolute',
-                    top: '12px',
-                    left: '12px',
-                    background: '#ffffff',
-                    width: '42px',
-                    height: '42px',
-                    borderRadius: '50%',
-                    padding: '2px',
-                    boxShadow: '0 4px 14px rgba(0,0,0,0.3), 0 0 0 2px rgba(197, 160, 89, 0.5)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}>
-                    <img src="/wj-logo.png" alt="WJ Wellness Spa" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
-                  </div>
+            {/* Trust Badges */}
+            <div style={{ display: 'flex', gap: '22px', flexWrap: 'wrap', borderTop: '1px solid var(--border-color, #d8e5db)', paddingTop: '20px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-secondary, #3b5747)' }}>
+                <Check size={18} color="#2f6b4e" /> Certified Therapists
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-secondary, #3b5747)' }}>
+                <Check size={18} color="#2f6b4e" /> In front of SM San Jose
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-secondary, #3b5747)' }}>
+                <Check size={18} color="#2f6b4e" /> Instant Confirmation
+              </div>
+            </div>
+          </div>
 
-                  {/* Duration Tag */}
-                  <div style={{
-                    position: 'absolute',
-                    bottom: '12px',
-                    left: '12px',
-                    background: 'rgba(74, 13, 24, 0.85)',
-                    backdropFilter: 'blur(6px)',
-                    color: '#ffffff',
-                    fontSize: '0.84rem',
-                    fontWeight: 700,
-                    padding: '4px 11px',
-                    borderRadius: '8px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '5px',
-                    border: '1px solid rgba(255,255,255,0.22)'
-                  }}>
-                    <Clock3 size={13} />
-                    {svc.duration_minutes} mins
-                  </div>
+          {/* Right Column: Hero Visual Card with Featured Promos */}
+          <div style={{ position: 'relative' }}>
+            <div style={{
+              borderRadius: '28px',
+              overflow: 'hidden',
+              boxShadow: '0 24px 50px -10px rgba(35,77,56,0.22)',
+              border: '2px solid rgba(255,255,255,0.8)',
+              background: '#ffffff',
+              position: 'relative'
+            }}>
+              <img 
+                src="/samples/massage-signature.jpg" 
+                alt="Sparaya Wellness and Beauty Center" 
+                style={{ width: '100%', height: '390px', objectFit: 'cover', display: 'block' }}
+              />
+              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(19,48,34,0.92) 0%, rgba(19,48,34,0.2) 60%, transparent 100%)' }} />
+              
+              {/* Floating Promo Tag */}
+              <div style={{ position: 'absolute', top: '20px', left: '20px', background: 'rgba(255,255,255,0.95)', backdropFilter: 'blur(8px)', padding: '8px 16px', borderRadius: '20px', fontWeight: 800, fontSize: '0.86rem', color: '#1b3d2b', boxShadow: '0 4px 15px rgba(0,0,0,0.1)' }}>
+                🌿 SPARAYA Signature Experience
+              </div>
 
-                  {idx === 0 && (
-                    <span style={{
-                      position: 'absolute',
-                      top: '12px',
-                      right: '12px',
-                      background: 'linear-gradient(135deg, #c5a059 0%, #9e7a33 100%)',
-                      color: '#ffffff',
-                      fontSize: '0.74rem',
-                      fontWeight: 800,
-                      padding: '5px 11px',
-                      borderRadius: '8px',
-                      letterSpacing: '0.04em',
-                      boxShadow: '0 4px 10px rgba(0,0,0,0.2)'
-                    }}>
-                      BEST SELLER ★
-                    </span>
-                  )}
+              {/* Bottom Card Copy */}
+              <div style={{ position: 'absolute', bottom: '24px', left: '24px', right: '24px', color: '#ffffff' }}>
+                <div style={{ fontSize: '0.82rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: '#a7f3d0', fontWeight: 700, marginBottom: '4px' }}>
+                  Restorative Bodywork &amp; Headspa
                 </div>
-
-                {/* CONTENT BODY */}
-                <div style={{ padding: '18px 20px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                  <div>
-                    <h3 className="service-title" style={{ fontSize: '1.25rem', fontWeight: 800, margin: '0 0 6px', letterSpacing: '-0.02em' }}>
-                      {svc.name}
-                    </h3>
-                    <p className="service-desc" style={{ fontSize: '0.92rem', lineHeight: 1.55, margin: 0 }}>
-                      {svc.description || 'Full relaxation and therapeutic care tailored to your wellness.'}
-                    </p>
-                  </div>
-
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '18px', paddingTop: '14px', borderTop: '1px solid var(--border-color, #edf2ee)' }}>
-                    <div>
-                      <span className="rate-kicker" style={{ fontSize: '0.76rem', fontWeight: 700, textTransform: 'uppercase', display: 'block', letterSpacing: '0.06em' }}>
-                        Session Rate
-                      </span>
-                      <strong className="rate-value" style={{ fontSize: '1.35rem', fontWeight: 800 }}>
-                        {Number(svc.price) > 0 ? money(svc.price) : 'Contact branch'}
-                      </strong>
-                    </div>
-                    <button
-                      type="button"
-                      className={`service-card-btn ${isSelected ? 'selected' : ''}`}
-                    >
-                      {isSelected ? '✓ Selected' : 'Choose Service'}
-                    </button>
-                  </div>
+                <div style={{ fontFamily: 'Georgia, serif', fontSize: '1.45rem', fontWeight: 800, lineHeight: 1.25, marginBottom: '6px' }}>
+                  Touch of Sparaya Full Body Massage
+                </div>
+                <div style={{ fontSize: '0.9rem', color: '#e2f2e7', lineHeight: 1.4 }}>
+                  Includes 15-min Sauna &amp; Exfoliating Salt Scrub package for complete revival.
                 </div>
               </div>
-            );
-          })}
+            </div>
+
+            {/* Floating Badge (Reflexology / Rates) */}
+            <div style={{
+              position: 'absolute',
+              bottom: '-20px',
+              right: '-12px',
+              background: 'var(--bg-card, #ffffff)',
+              border: '1.5px solid var(--border-color, #d8e5db)',
+              padding: '14px 18px',
+              borderRadius: '18px',
+              boxShadow: '0 12px 30px rgba(0,0,0,0.12)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px'
+            }}>
+              <div style={{ width: '42px', height: '42px', borderRadius: '50%', background: '#eaf3ed', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#234d38', fontWeight: 800 }}>
+                ₱149
+              </div>
+              <div>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted, #5e7a6a)', fontWeight: 700 }}>Starting Promo</div>
+                <div style={{ fontSize: '0.92rem', fontWeight: 800, color: 'var(--text-primary, #183324)' }}>Signature Tranquility</div>
+              </div>
+            </div>
+          </div>
+
         </div>
       </section>
 
-      {/* RESERVATION FORM LAYOUT */}
-      <div className="booking-layout">
-        <section className="booking-intro">
-          <div className="login-kicker"><span className="kicker-line" /> YOUR TIME TO UNWIND</div>
-          <h1>Make space<br />for <em>wellness.</em></h1>
-          <p>Send us your preferred service and schedule. Our team will review therapist availability and contact you promptly to confirm your reservation.</p>
-          <div className="booking-detail">
-            <div className="booking-detail-item">
-              <Clock3 size={20} />
-              <div>
-                <strong>Operating Hours</strong>
-                <span>Open Daily: 2:00 PM – 3:00 AM (Home / Hotel &amp; Branch Service)</span>
-              </div>
-            </div>
+      {/* 4. "HOW IT WORKS" WORKFLOW (Inspired by massagebyy.me 3-step easy booking) */}
+      <section id="how-it-works" style={{ padding: '60px 20px', background: 'var(--bg-card, #ffffff)', borderTop: '1px solid var(--border-color, #d8e5db)', borderBottom: '1px solid var(--border-color, #d8e5db)' }}>
+        <div style={{ maxWidth: '1100px', margin: '0 auto', textAlign: 'center' }}>
+          <span style={{ fontSize: '0.85rem', fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--brand-secondary, #2f6b4e)' }}>
+            EFFORTLESS &amp; FAST
+          </span>
+          <h2 style={{ fontFamily: 'Georgia, serif', fontSize: '2.2rem', fontWeight: 800, margin: '8px 0 35px', color: 'var(--brand-primary, #234d38)' }}>
+            How Online Reservation Works
+          </h2>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '30px' }}>
             
-            <div className="booking-detail-item">
-              <MapPinIcon />
-              <div>
-                <strong>Branch Location</strong>
-                <span>2nd Floor JJMB Building, National Road, Brgy Gaya-gaya, SJDM Bulacan</span>
-                <a
-                  href="https://maps.google.com/?q=14.794972,121.052528"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="booking-detail-link"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '5px',
-                    fontWeight: 800,
-                    textDecoration: 'underline',
-                    marginTop: '6px',
-                    fontSize: '0.88rem'
-                  }}
-                >
-                  📍 Open in Google Maps (View Exact Pin) ↗
-                </a>
+            {/* Step 1 */}
+            <div style={{ background: 'var(--bg-card-alt, #f1f6f2)', borderRadius: '20px', padding: '32px 24px', textAlign: 'left', border: '1px solid var(--border-color, #d8e5db)' }}>
+              <div style={{ width: '48px', height: '48px', borderRadius: '14px', background: 'linear-gradient(135deg, #234d38 0%, #2f6b4e 100%)', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '1.2rem', marginBottom: '18px' }}>
+                1
               </div>
+              <h3 style={{ fontSize: '1.2rem', fontWeight: 800, margin: '0 0 10px', color: 'var(--brand-primary, #234d38)' }}>
+                Select Your Treatment
+              </h3>
+              <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary, #3b5747)', lineHeight: 1.5, margin: 0 }}>
+                Browse our complete menu of Massages, Japanese Headspa, Facial Rituals, or Nail &amp; Lash services below.
+              </p>
             </div>
 
-            {/* SEPARATE DEDICATED ROW FOR CONTACT US NOW */}
-            <div className="booking-detail-item contact-item">
-              <Clock3 size={20} />
-              <div>
-                <strong>Contact Us Now:</strong>
-                <a
-                  href="tel:09358548741"
-                  className="booking-phone-link"
-                  style={{
-                    fontWeight: 800,
-                    fontSize: '1.05rem',
-                    textDecoration: 'none',
-                    display: 'inline-block',
-                    marginTop: '2px'
-                  }}
-                >
-                  📞 0935-8548-741
-                </a>
-                <small className="booking-transpo-note" style={{ display: 'block', marginTop: '3px', fontSize: '0.84rem' }}>
-                  (+200 Min Transpo Tungko-Muzon for Home &amp; Hotel Service)
-                </small>
+            {/* Step 2 */}
+            <div style={{ background: 'var(--bg-card-alt, #f1f6f2)', borderRadius: '20px', padding: '32px 24px', textAlign: 'left', border: '1px solid var(--border-color, #d8e5db)' }}>
+              <div style={{ width: '48px', height: '48px', borderRadius: '14px', background: 'linear-gradient(135deg, #234d38 0%, #2f6b4e 100%)', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '1.2rem', marginBottom: '18px' }}>
+                2
               </div>
+              <h3 style={{ fontSize: '1.2rem', fontWeight: 800, margin: '0 0 10px', color: 'var(--brand-primary, #234d38)' }}>
+                Pick Date &amp; Time
+              </h3>
+              <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary, #3b5747)', lineHeight: 1.5, margin: 0 }}>
+                Select your preferred appointment date and schedule. You can even choose your favorite certified therapist.
+              </p>
             </div>
+
+            {/* Step 3 */}
+            <div style={{ background: 'var(--bg-card-alt, #f1f6f2)', borderRadius: '20px', padding: '32px 24px', textAlign: 'left', border: '1px solid var(--border-color, #d8e5db)' }}>
+              <div style={{ width: '48px', height: '48px', borderRadius: '14px', background: 'linear-gradient(135deg, #234d38 0%, #2f6b4e 100%)', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '1.2rem', marginBottom: '18px' }}>
+                3
+              </div>
+              <h3 style={{ fontSize: '1.2rem', fontWeight: 800, margin: '0 0 10px', color: 'var(--brand-primary, #234d38)' }}>
+                Instant Email Confirmation
+              </h3>
+              <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary, #3b5747)', lineHeight: 1.5, margin: 0 }}>
+                Receive full details straight to your Gmail with your exact arrive-by time and total bill calculation.
+              </p>
+            </div>
+
           </div>
+        </div>
+      </section>
 
-          {/* ACCURATE INTERACTIVE BRANCH FINDER & GOOGLE MAPS API CARD */}
-          <div className="maps-container-card" style={{
-            marginTop: '24px',
-            borderRadius: '18px',
-            border: '1.5px solid var(--border-color, #ebdcdb)',
-            overflow: 'hidden',
-            boxShadow: '0 8px 26px rgba(84, 17, 29, 0.09)',
-            background: 'var(--card-bg, #ffffff)'
-          }}>
-            <div className="maps-header" style={{
-              padding: '16px 18px',
-              borderBottom: '1px solid var(--border-color, #ebdcdb)',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: '10px'
-            }}>
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '3px' }}>
-                  <span style={{ fontSize: '1.25rem' }}>📍</span>
-                  <strong style={{ fontSize: '0.98rem', color: 'var(--text-color, #2b1115)' }}>WJ Wellness Spa · Gaya-gaya Branch</strong>
-                </div>
-                <div style={{ fontSize: '0.82rem', color: '#7a5a60' }}>
-                  2nd Floor JJMB Building, National Road, Brgy. Gaya-gaya, SJDM Bulacan
-                </div>
-              </div>
+      {/* 5. COMPLETE SPARAYA SERVICE MENU & CATEGORY FILTER */}
+      <section id="services-menu" style={{ padding: '70px 20px 40px', maxWidth: '1240px', margin: '0 auto' }}>
+        <div style={{ textAlign: 'center', marginBottom: '36px' }}>
+          <span style={{ fontSize: '0.85rem', fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--brand-secondary, #2f6b4e)' }}>
+            AUTHENTIC BOTANICAL MENU
+          </span>
+          <h2 style={{ fontFamily: 'Georgia, serif', fontSize: '2.4rem', fontWeight: 800, margin: '6px 0 12px', color: 'var(--brand-primary, #234d38)' }}>
+            SPARAYA Wellness &amp; Beauty Services
+          </h2>
+          <p style={{ color: 'var(--text-secondary, #3b5747)', fontSize: '1.02rem', maxWidth: '650px', margin: '0 auto' }}>
+            Click on any treatment or package card below to automatically select it and proceed to your instant reservation.
+          </p>
 
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                <a
-                  href="https://www.google.com/maps/dir/?api=1&destination=14.794972,121.052528&destination_place_id=&travelmode=driving"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    background: 'linear-gradient(135deg, #881c2d 0%, #570c19 100%)',
-                    color: '#ffffff',
-                    padding: '8px 14px',
-                    borderRadius: '9px',
-                    fontSize: '0.82rem',
-                    fontWeight: 700,
-                    textDecoration: 'none',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    boxShadow: '0 3px 10px rgba(87, 12, 25, 0.25)'
-                  }}
-                >
-                  🚗 Navigate / Directions
-                </a>
-                <a
-                  href="https://maps.google.com/?q=14.794972,121.052528"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    background: 'rgba(136, 28, 45, 0.08)',
-                    color: '#881c2d',
-                    border: '1px solid #ebdcdb',
-                    padding: '8px 12px',
-                    borderRadius: '9px',
-                    fontSize: '0.82rem',
-                    fontWeight: 700,
-                    textDecoration: 'none'
-                  }}
-                >
-                  View in GMaps ↗
-                </a>
-              </div>
-            </div>
-
-            {/* LIVE ACCURATE EMBEDDED GMAPS IFRAME */}
-            <div style={{ position: 'relative', width: '100%', height: '240px', background: '#f5ebea' }}>
-              <iframe
-                title="WJ Wellness Spa Google Maps Exact Location"
-                src="https://maps.google.com/maps?q=14.794972,121.052528+(WJ%20Wellness%20Spa%20-%20JJMB%20Building)&t=&z=17&ie=UTF8&iwloc=B&output=embed"
-                width="100%"
-                height="100%"
-                style={{ border: 0, display: 'block' }}
-                loading="lazy"
-                allowFullScreen
-              />
-            </div>
-
-            {/* BRANCH FINDER QUICK NAVIGATION BADGES */}
-            <div style={{ padding: '12px 16px', background: 'var(--card-bg-alt, #faf4f5)', borderTop: '1px solid var(--border-color, #ebdcdb)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', fontSize: '0.82rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#68454b' }}>
-                <span style={{ fontWeight: 800, color: '#881c2d' }}>Landmarks:</span>
-                <span>Near Gaya-gaya Barangay Hall &amp; National Road</span>
-              </div>
-              <div style={{ color: '#881c2d', fontWeight: 700 }}>
-                GPS: 14°47'41.9"N 121°03'09.1"E (14.794972, 121.052528)
-              </div>
-            </div>
+          {/* Interactive Category Pills */}
+          <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '8px', marginTop: '24px' }}>
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(cat)}
+                style={{
+                  background: selectedCategory === cat ? 'linear-gradient(135deg, #234d38 0%, #2f6b4e 100%)' : 'var(--bg-card, #ffffff)',
+                  color: selectedCategory === cat ? '#ffffff' : 'var(--text-secondary, #3b5747)',
+                  border: selectedCategory === cat ? '1px solid #234d38' : '1px solid var(--border-color, #d8e5db)',
+                  padding: '8px 16px',
+                  borderRadius: '25px',
+                  fontSize: '0.88rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  transition: 'all 0.2s ease',
+                  boxShadow: selectedCategory === cat ? '0 4px 12px rgba(35,77,56,0.25)' : 'none'
+                }}
+              >
+                {cat}
+              </button>
+            ))}
           </div>
+        </div>
 
-          <div className="booking-note" style={{ marginTop: '20px' }}>
-            <ShieldCheck size={20} /> Your request will be reviewed by WJ Wellness Spa staff to guarantee therapist availability before final confirmation.
-          </div>
-        </section>
-
-        <section className="booking-card" id="booking-form-card">
-          {complete ? (
-            <div className="booking-success">
-              <div className="success-icon"><Check size={38} /></div>
-              <h2>Appointment Request Sent!</h2>
-              <p>Thank you for choosing WJ Wellness Spa. Our reception team will call or SMS your mobile number to confirm your schedule and therapist.</p>
-              <div style={{ margin: '20px 0', padding: '16px', background: '#fdf5f6', borderRadius: '12px', border: '1px solid #edd1d5', textAlign: 'left' }}>
-                <strong style={{ display: 'block', color: '#4a0d18', marginBottom: '6px' }}>Reservation Summary:</strong>
-                <div style={{ fontSize: '0.92rem', color: '#68454b', lineHeight: 1.6 }}>
-                  <div>📅 Date: <strong>{form.appointment_date}</strong> at <strong>{form.start_time}</strong></div>
-                  <div>💆 Service: <strong>{selectedService?.name || 'Selected Spa Service'}</strong></div>
-                  {form.has_room && (
-                    <div>🚪 Private Room: <strong>Availing Private Room (+₱100)</strong></div>
-                  )}
-                  {estimatedTotal > 0 && (
-                    <div style={{ marginTop: '6px', paddingTop: '6px', borderTop: '1px dashed #dfbec4', fontWeight: 800, color: '#881c2d' }}>
-                      Estimated Total: {money(estimatedTotal)}
-                    </div>
-                  )}
-                </div>
-              </div>
-              <a href="/" className="secondary-button" style={{ padding: '12px 26px', fontSize: '1rem', display: 'inline-block' }}>Back to home</a>
+        {/* Services Grid */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '24px', marginBottom: '50px' }}>
+          {servicesLoading ? (
+            <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '40px' }}>
+              Loading treatment rituals...
             </div>
           ) : (
-            <>
-              <div className="booking-card-head">
-                <div>
-                  <span className="section-kicker">ONLINE RESERVATION</span>
-                  <h2>Request an appointment</h2>
-                </div>
-                <div className="booking-step">01 <span>/</span> 01</div>
-              </div>
+            filteredServices.map((svc) => {
+              const isSelected = String(form.service_id) === String(svc.id);
+              const cardImage = getServiceImage(svc.name);
+              return (
+                <div
+                  key={svc.id}
+                  onClick={() => handleSelectServiceCard(svc)}
+                  style={{
+                    background: 'var(--bg-card, #ffffff)',
+                    borderRadius: '22px',
+                    overflow: 'hidden',
+                    border: isSelected ? '2.5px solid #2f6b4e' : '1.5px solid var(--border-color, #d8e5db)',
+                    boxShadow: isSelected ? '0 16px 36px rgba(47,107,78,0.22)' : '0 6px 20px rgba(0,0,0,0.03)',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    transition: 'all 0.3s ease',
+                    position: 'relative',
+                    transform: isSelected ? 'translateY(-4px)' : 'none'
+                  }}
+                >
+                  {/* Card Visual Header */}
+                  <div style={{ position: 'relative', height: '170px', width: '100%', overflow: 'hidden', background: '#132e22' }}>
+                    <img 
+                      src={cardImage} 
+                      alt={svc.name}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                    />
+                    <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(17,39,28,0.85) 0%, rgba(17,39,28,0.1) 60%, transparent 100%)' }} />
+                    
+                    {/* Sparaya Leaf Stamp */}
+                    <div style={{ position: 'absolute', top: '12px', left: '12px', width: '32px', height: '32px', borderRadius: '50%', background: 'rgba(255,255,255,0.92)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#234d38' }}>
+                      <Leaf size={16} />
+                    </div>
 
-              <form onSubmit={submit} className="booking-form">
-                <div className="form-section-title">YOUR CONTACT INFORMATION</div>
-                <div className="form-grid two">
-                  <Field label="Full name" required value={form.full_name} onChange={(v) => update('full_name', v)} placeholder="e.g. Romalyn Delos Santos" />
-                  <Field label="Mobile number (11 digits)" required value={form.phone} onChange={(v) => update('phone', v)} placeholder="09XXXXXXXXX" />
-                  <Field label="Email address" type="email" value={form.email} onChange={(v) => update('email', v)} placeholder="Optional (e.g. Roma@gmail.com)" />
-                </div>
+                    <div style={{ position: 'absolute', bottom: '10px', left: '14px', background: 'rgba(27,61,43,0.9)', color: '#a7f3d0', fontSize: '0.78rem', fontWeight: 800, padding: '3px 9px', borderRadius: '6px', letterSpacing: '0.04em' }}>
+                      {svc.duration_minutes} MINS RITUAL
+                    </div>
 
-                <div className="form-section-title form-section-spaced">SERVICE & SCHEDULE</div>
-                <Field
-                  label="Select a service"
-                  type="select"
-                  required
-                  value={form.service_id}
-                  onChange={(v) => update('service_id', v)}
-                  options={services.map((s) => ({ value: String(s.id), label: `${s.name} (${s.duration_minutes} mins) · ${Number(s.price) > 0 ? money(s.price) : 'Price to be confirmed'}` }))}
-                  placeholder={servicesLoading ? 'Loading services...' : 'Choose a service'}
-                />
+                    {isSelected && (
+                      <div style={{ position: 'absolute', top: '12px', right: '12px', background: '#2f6b4e', color: '#ffffff', padding: '4px 10px', borderRadius: '20px', fontSize: '0.75rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        <Check size={12} /> SELECTED
+                      </div>
+                    )}
+                  </div>
 
-                <div className="form-grid two">
-                  <Field label="Preferred date" type="date" min={todayString()} required value={form.appointment_date} onChange={(v) => update('appointment_date', v)} />
-                  <Field label="Preferred time" type="time" required value={form.start_time} onChange={(v) => update('start_time', v)} />
-                </div>
-
-                {/* ELEGANT LIVE OPERATING HOURS NOTICE */}
-                {!timeValidity.valid ? (
-                  <div className="hours-notice-banner invalid">
-                    <AlertCircle size={22} style={{ flexShrink: 0, marginTop: '2px', color: '#c62828' }} />
+                  {/* Card Body */}
+                  <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'space-between' }}>
                     <div>
-                      <strong style={{ display: 'block', fontSize: '0.92rem', marginBottom: '2px', color: '#b71c1c' }}>
-                        ⏰ Notice: Operating Hours (2:00 PM – 3:00 AM)
-                      </strong>
-                      <span>{timeValidity.reason}</span>
+                      <h3 style={{ fontSize: '1.18rem', fontWeight: 800, color: 'var(--brand-primary, #234d38)', margin: '0 0 8px', lineHeight: 1.3 }}>
+                        {svc.name}
+                      </h3>
+                      <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary, #3b5747)', lineHeight: 1.5, margin: '0 0 16px' }}>
+                        {svc.description}
+                      </p>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--border-color-light, #e8f0ea)', paddingTop: '14px' }}>
+                      <div>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted, #5e7a6a)', fontWeight: 600, display: 'block' }}>Rate</span>
+                        <strong style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--brand-primary, #234d38)' }}>
+                          {money(svc.price)}
+                        </strong>
+                      </div>
+                      
+                      <button
+                        type="button"
+                        style={{
+                          background: isSelected ? 'linear-gradient(135deg, #234d38 0%, #2f6b4e 100%)' : '#eaf3ed',
+                          color: isSelected ? '#ffffff' : '#234d38',
+                          border: 'none',
+                          padding: '9px 16px',
+                          borderRadius: '10px',
+                          fontSize: '0.86rem',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px'
+                        }}
+                      >
+                        {isSelected ? 'Selected' : 'Choose'} <ChevronRight size={14} />
+                      </button>
                     </div>
                   </div>
-                ) : (
-                  <div className="hours-valid-badge" style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    fontSize: '0.82rem',
-                    marginBottom: '10px',
-                    padding: '8px 12px',
-                    borderRadius: '8px'
-                  }}>
-                    <Clock3 size={14} style={{ color: 'var(--brand-accent, #c99846)' }} />
-                    <span>Selected time is within our <strong>2:00 PM – 3:00 AM</strong> operating hours.</span>
-                  </div>
-                )}
+                </div>
+              );
+            })
+          )}
+        </div>
+      </section>
 
-                {/* ROOM OPTION ADD-ON (+100 PHP) */}
+      {/* 6. RESERVATION BOOKING FORM & LIVE CALCULATION */}
+      <section id="reservation-section" style={{ padding: '40px 20px 80px', background: 'var(--bg-card-alt, #f1f6f2)', borderTop: '1px solid var(--border-color, #d8e5db)' }}>
+        <div style={{ maxWidth: '980px', margin: '0 auto' }}>
+          
+          <div style={{ textAlign: 'center', marginBottom: '32px' }}>
+            <span style={{ fontSize: '0.85rem', fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--brand-secondary, #2f6b4e)' }}>
+              SCHEDULE YOUR VISIT
+            </span>
+            <h2 style={{ fontFamily: 'Georgia, serif', fontSize: '2.3rem', fontWeight: 800, margin: '6px 0 10px', color: 'var(--brand-primary, #234d38)' }}>
+              Book an Appointment
+            </h2>
+            <p style={{ color: 'var(--text-secondary, #3b5747)', fontSize: '0.98rem' }}>
+              Fill out your contact details below to guarantee your session and receive instant email confirmation.
+            </p>
+          </div>
+
+          <div style={{
+            background: 'var(--bg-card, #ffffff)',
+            borderRadius: '24px',
+            padding: 'clamp(20px, 4vw, 36px)',
+            border: '1.5px solid var(--border-color, #d8e5db)',
+            boxShadow: '0 12px 35px rgba(35,77,56,0.06)'
+          }}>
+            {complete ? (
+              <div style={{ textAlign: 'center', padding: '40px 20px' }}>
+                <div style={{ width: '70px', height: '70px', borderRadius: '50%', background: '#eaf3ed', color: '#2f6b4e', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
+                  <Check size={38} />
+                </div>
+                <h3 style={{ fontFamily: 'Georgia, serif', fontSize: '1.8rem', fontWeight: 800, color: 'var(--brand-primary, #234d38)', marginBottom: '12px' }}>
+                  Reservation Request Received!
+                </h3>
+                <p style={{ color: 'var(--text-secondary, #3b5747)', fontSize: '1.05rem', maxWidth: '520px', margin: '0 auto 26px', lineHeight: 1.6 }}>
+                  Maraming salamat po, <strong>{form.full_name}</strong>! Ipinaalam na namin sa SPARAYA receptionist ang inyong appointment. Nagpadala rin po kami ng paalala sa inyong email: <strong>{form.email}</strong>.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setComplete(false);
+                    setForm({
+                      full_name: '',
+                      phone: '',
+                      email: '',
+                      service_id: '',
+                      therapist_id: '',
+                      has_room: false,
+                      appointment_date: todayString(),
+                      start_time: '14:00',
+                      notes: ''
+                    });
+                  }}
+                  style={{
+                    background: 'linear-gradient(135deg, #234d38 0%, #2f6b4e 100%)',
+                    color: '#ffffff',
+                    border: 'none',
+                    padding: '12px 26px',
+                    borderRadius: '12px',
+                    fontWeight: 700,
+                    cursor: 'pointer'
+                  }}
+                >
+                  Book Another Session
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={submit}>
+                
+                {/* Selected Service Highlight Box */}
                 <div style={{
-                  margin: '16px 0',
-                  padding: '14px 16px',
-                  borderRadius: '12px',
-                  border: form.has_room ? '2px solid #881c2d' : '1px solid var(--border-color, #e0d5d5)',
-                  background: form.has_room ? 'rgba(136, 28, 45, 0.05)' : 'transparent',
+                  background: selectedService ? '#eef6f1' : '#f9faf9',
+                  border: selectedService ? '1.5px solid #a7d4ba' : '1px dashed #d8e5db',
+                  borderRadius: '16px',
+                  padding: '18px 20px',
+                  marginBottom: '26px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s ease'
-                }} onClick={() => update('has_room', !form.has_room)}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <div style={{
-                      width: '40px',
-                      height: '40px',
-                      borderRadius: '10px',
-                      background: form.has_room ? '#881c2d' : '#f0e6e7',
-                      color: form.has_room ? '#ffffff' : '#881c2d',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0
-                    }}>
-                      <DoorOpen size={22} />
+                  flexWrap: 'wrap',
+                  gap: '12px'
+                }}>
+                  <div>
+                    <span style={{ fontSize: '0.8rem', color: '#3b5747', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                      Selected Treatment
+                    </span>
+                    <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#1b3d2b', marginTop: '2px' }}>
+                      {selectedService ? selectedService.name : 'No treatment selected yet'}
                     </div>
-                    <div>
-                      <div style={{ fontWeight: 700, fontSize: '0.96rem', color: 'var(--text-color, #2b1115)' }}>
-                        Avail Private Room (+₱100)
+                    {selectedService && (
+                      <div style={{ fontSize: '0.85rem', color: '#3b5747', marginTop: '2px' }}>
+                        {selectedService.duration_minutes} Minutes · Base Rate: {money(selectedService.price)}
                       </div>
-                      <div style={{ fontSize: '0.82rem', color: '#7a5a60' }}>
-                        Exclusive private VIP room for maximum relaxation &amp; privacy
-                      </div>
-                    </div>
+                    )}
+                  </div>
+
+                  {!selectedService && (
+                    <a href="#services-menu" style={{ color: '#2f6b4e', fontWeight: 800, fontSize: '0.88rem' }}>
+                      Choose from Menu ➔
+                    </a>
+                  )}
+                </div>
+
+                {/* Form Inputs Grid */}
+                <div className="form-grid two" style={{ marginBottom: '20px' }}>
+                  <Field
+                    label="Full Name"
+                    required
+                    value={form.full_name}
+                    onChange={(v) => update('full_name', v)}
+                    placeholder="e.g. Maria Santos"
+                  />
+                  <Field
+                    label="Mobile Number (11 digits)"
+                    required
+                    value={form.phone}
+                    onChange={(v) => update('phone', v)}
+                    placeholder="09324324742"
+                    hint="For appointment SMS verification"
+                  />
+                </div>
+
+                <div className="form-grid two" style={{ marginBottom: '20px' }}>
+                  <Field
+                    label="Email Address"
+                    type="email"
+                    required
+                    value={form.email}
+                    onChange={(v) => update('email', v)}
+                    placeholder="name@gmail.com"
+                    hint="Where we will send your arrive-by reminder and bill breakdown"
+                  />
+
+                  {/* Service Dropdown */}
+                  <div>
+                    <label className="field-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                      Treatment / Ritual <span style={{ color: '#e11d48' }}>*</span>
+                    </label>
+                    <select
+                      value={form.service_id}
+                      onChange={(e) => update('service_id', e.target.value)}
+                      required
+                      style={{
+                        width: '100%',
+                        height: '46px',
+                        borderRadius: '10px',
+                        border: '1px solid var(--border-color, #d8e5db)',
+                        padding: '0 12px',
+                        background: 'var(--bg-card, #ffffff)',
+                        color: 'var(--text-primary)',
+                        fontSize: '0.92rem',
+                        fontWeight: 600
+                      }}
+                    >
+                      <option value="">-- Choose Ritual or Package --</option>
+                      {services.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name} ({s.duration_minutes} min) — {money(s.price)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="form-grid three" style={{ marginBottom: '20px' }}>
+                  <Field
+                    label="Appointment Date"
+                    type="date"
+                    required
+                    value={form.appointment_date}
+                    onChange={(v) => update('appointment_date', v)}
+                  />
+
+                  <Field
+                    label="Session Time"
+                    type="time"
+                    required
+                    value={form.start_time}
+                    onChange={(v) => update('start_time', v)}
+                    hint="Operating Hours: 8:00 AM – 11:00 PM"
+                  />
+
+                  <div>
+                    <label className="field-label" style={{ display: 'block', marginBottom: '6px', fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                      Preferred Therapist
+                    </label>
+                    <select
+                      value={form.therapist_id}
+                      onChange={(e) => update('therapist_id', e.target.value)}
+                      style={{
+                        width: '100%',
+                        height: '46px',
+                        borderRadius: '10px',
+                        border: '1px solid var(--border-color, #d8e5db)',
+                        padding: '0 12px',
+                        background: 'var(--bg-card, #ffffff)',
+                        color: 'var(--text-primary)',
+                        fontSize: '0.92rem',
+                        fontWeight: 600
+                      }}
+                    >
+                      <option value="">Any Available Certified Therapist</option>
+                      {therapists.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.name} ({t.gender})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {/* Private Room Add-on Toggle */}
+                <div style={{
+                  background: 'var(--bg-card-alt, #f1f6f2)',
+                  border: '1px solid var(--border-color, #d8e5db)',
+                  borderRadius: '14px',
+                  padding: '16px 20px',
+                  marginBottom: '24px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '12px'
+                }}>
+                  <div>
+                    <strong style={{ fontSize: '0.96rem', color: 'var(--brand-primary, #234d38)', display: 'block' }}>
+                      Upgrade to Private Suite Room (+₱100)
+                    </strong>
+                    <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary, #3b5747)' }}>
+                      Exclusive quiet room with dimmed ambient lighting and dedicated acoustic privacy.
+                    </span>
                   </div>
                   <input
                     type="checkbox"
                     checked={form.has_room}
                     onChange={(e) => update('has_room', e.target.checked)}
-                    style={{ width: '20px', height: '20px', cursor: 'pointer', accentColor: '#881c2d' }}
+                    style={{ width: '22px', height: '22px', cursor: 'pointer', accentColor: '#2f6b4e' }}
                   />
                 </div>
 
-                {/* THERAPIST SELECTION: REDESIGNED WITH MALE & FEMALE POV / CARDS & ABSENT BADGE */}
-                <div style={{ marginTop: '20px', marginBottom: '16px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                    <label style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-color, #333)' }}>
-                      Select Preferred Therapist (Optional)
-                    </label>
-                    {form.therapist_id && (
-                      <button
-                        type="button"
-                        onClick={() => update('therapist_id', '')}
-                        style={{ background: 'none', border: 'none', color: '#881c2d', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer', textDecoration: 'underline' }}
-                      >
-                        Reset preference
-                      </button>
-                    )}
-                  </div>
+                <Field
+                  label="Special Requests / Health Notes (Optional)"
+                  type="textarea"
+                  value={form.notes}
+                  onChange={(v) => update('notes', v)}
+                  placeholder="e.g. Focus on neck and shoulder tightness, prefer soft pressure, early bird promo request..."
+                />
 
-                  {/* Female Therapists */}
-                  <div style={{ marginBottom: '14px' }}>
-                    <div style={{ fontSize: '0.78rem', fontWeight: 800, letterSpacing: '0.06em', color: '#a62438', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                      <span>🌸 FEMALE THERAPISTS</span>
-                    </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: '8px' }}>
-                      {therapists.filter((t) => t.gender === 'female' || !t.gender).map((t) => {
-                        const isAbsent = Boolean(t.is_absent);
-                        const isSelected = String(form.therapist_id) === String(t.id);
-                        return (
-                          <div
-                            key={t.id}
-                            onClick={() => {
-                              if (isAbsent) {
-                                notify(`${t.name} is currently ABSENT today and cannot be selected.`, 'error');
-                                return;
-                              }
-                              update('therapist_id', isSelected ? '' : String(t.id));
-                            }}
-                            style={{
-                              padding: '10px 8px',
-                              borderRadius: '10px',
-                              border: isSelected ? '2px solid #881c2d' : '1px solid var(--border-color, #e4d7d7)',
-                              background: isAbsent ? '#fbf4f4' : (isSelected ? 'rgba(136, 28, 45, 0.08)' : 'var(--card-bg, #ffffff)'),
-                              cursor: isAbsent ? 'not-allowed' : 'pointer',
-                              opacity: isAbsent ? 0.6 : 1,
-                              display: 'flex',
-                              flexDirection: 'column',
-                              alignItems: 'center',
-                              textAlign: 'center',
-                              position: 'relative',
-                              transition: 'all 0.2s ease',
-                              boxShadow: isSelected ? '0 2px 8px rgba(136, 28, 45, 0.18)' : 'none'
-                            }}
-                          >
-                            <div style={{
-                              width: '34px',
-                              height: '34px',
-                              borderRadius: '50%',
-                              background: isAbsent ? '#dcd1d1' : (isSelected ? '#881c2d' : '#f7ebee'),
-                              color: isSelected ? '#ffffff' : '#881c2d',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontWeight: 700,
-                              fontSize: '0.82rem',
-                              marginBottom: '6px'
-                            }}>
-                              {t.name.charAt(0)}
-                            </div>
-                            <span style={{ fontSize: '0.85rem', fontWeight: 700, color: isAbsent ? '#888' : 'var(--text-color, #333)' }}>
-                              {t.name}
-                            </span>
-                            {isAbsent ? (
-                              <span style={{
-                                marginTop: '4px',
-                                background: '#e53935',
-                                color: '#ffffff',
-                                fontSize: '0.66rem',
-                                fontWeight: 800,
-                                padding: '2px 6px',
-                                borderRadius: '4px',
-                                letterSpacing: '0.04em'
-                              }}>
-                                ABSENT
-                              </span>
-                            ) : (
-                              <span style={{ fontSize: '0.7rem', color: isSelected ? '#881c2d' : '#8c7075', marginTop: '2px' }}>
-                                {isSelected ? '✓ Selected' : 'Available'}
-                              </span>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Male Therapists */}
+                {/* Calculation Bill Summary */}
+                <div style={{
+                  borderTop: '2px solid var(--border-color, #d8e5db)',
+                  paddingTop: '20px',
+                  marginTop: '24px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '16px'
+                }}>
                   <div>
-                    <div style={{ fontSize: '0.78rem', fontWeight: 800, letterSpacing: '0.06em', color: '#1b5e8c', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                      <span>🌿 MALE THERAPISTS</span>
+                    <span style={{ fontSize: '0.82rem', color: 'var(--text-muted, #5e7a6a)', fontWeight: 700, textTransform: 'uppercase' }}>
+                      Estimated Total to Pay
+                    </span>
+                    <div style={{ fontSize: '2rem', fontWeight: 900, color: 'var(--brand-primary, #234d38)', lineHeight: 1.1 }}>
+                      {money(estimatedTotal)}
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: '8px' }}>
-                      {therapists.filter((t) => t.gender === 'male').map((t) => {
-                        const isAbsent = Boolean(t.is_absent);
-                        const isSelected = String(form.therapist_id) === String(t.id);
-                        return (
-                          <div
-                            key={t.id}
-                            onClick={() => {
-                              if (isAbsent) {
-                                notify(`${t.name} is currently ABSENT today and cannot be selected.`, 'error');
-                                return;
-                              }
-                              update('therapist_id', isSelected ? '' : String(t.id));
-                            }}
-                            style={{
-                              padding: '10px 8px',
-                              borderRadius: '10px',
-                              border: isSelected ? '2px solid #1b5e8c' : '1px solid var(--border-color, #d7e0e4)',
-                              background: isAbsent ? '#f4f7f8' : (isSelected ? 'rgba(27, 94, 140, 0.08)' : 'var(--card-bg, #ffffff)'),
-                              cursor: isAbsent ? 'not-allowed' : 'pointer',
-                              opacity: isAbsent ? 0.6 : 1,
-                              display: 'flex',
-                              flexDirection: 'column',
-                              alignItems: 'center',
-                              textAlign: 'center',
-                              position: 'relative',
-                              transition: 'all 0.2s ease',
-                              boxShadow: isSelected ? '0 2px 8px rgba(27, 94, 140, 0.18)' : 'none'
-                            }}
-                          >
-                            <div style={{
-                              width: '34px',
-                              height: '34px',
-                              borderRadius: '50%',
-                              background: isAbsent ? '#d1d8dc' : (isSelected ? '#1b5e8c' : '#ebf2f7'),
-                              color: isSelected ? '#ffffff' : '#1b5e8c',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontWeight: 700,
-                              fontSize: '0.82rem',
-                              marginBottom: '6px'
-                            }}>
-                              {t.name.charAt(0)}
-                            </div>
-                            <span style={{ fontSize: '0.85rem', fontWeight: 700, color: isAbsent ? '#888' : 'var(--text-color, #333)' }}>
-                              {t.name}
-                            </span>
-                            {isAbsent ? (
-                              <span style={{
-                                marginTop: '4px',
-                                background: '#e53935',
-                                color: '#ffffff',
-                                fontSize: '0.66rem',
-                                fontWeight: 800,
-                                padding: '2px 6px',
-                                borderRadius: '4px',
-                                letterSpacing: '0.04em'
-                              }}>
-                                ABSENT
-                              </span>
-                            ) : (
-                              <span style={{ fontSize: '0.7rem', color: isSelected ? '#1b5e8c' : '#6b7f8c', marginTop: '2px' }}>
-                                {isSelected ? '✓ Selected' : 'Available'}
-                              </span>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary, #3b5747)' }}>
+                      Pay securely at the counter via Cash or GCash
+                    </span>
                   </div>
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    style={{
+                      background: 'linear-gradient(135deg, #234d38 0%, #2f6b4e 100%)',
+                      color: '#ffffff',
+                      border: 'none',
+                      padding: '15px 36px',
+                      borderRadius: '14px',
+                      fontSize: '1.05rem',
+                      fontWeight: 800,
+                      cursor: submitting ? 'not-allowed' : 'pointer',
+                      boxShadow: '0 8px 24px rgba(35,77,56,0.3)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '8px'
+                    }}
+                  >
+                    {submitting ? 'Confirming...' : 'Complete Reservation'} <ArrowRight size={20} />
+                  </button>
                 </div>
 
-                <Field label="Special requests or medical notes (optional)" type="textarea" value={form.notes} onChange={(v) => update('notes', v)} placeholder="e.g. Focus on lower back, prefer gentle pressure, Home/Hotel address, etc." />
-
-                {/* ESTIMATED LIVE TOTAL SUMMARY */}
-                {selectedService && (
-                  <div className="booking-summary-box" style={{ borderRadius: '12px', padding: '14px 18px', margin: '14px 0 6px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span className="summary-title" style={{ fontSize: '0.96rem', fontWeight: 600 }}>
-                        {selectedService.name} ({estimatedDuration} mins)
-                      </span>
-                      <strong className="summary-price" style={{ fontSize: '1.25rem', fontWeight: 800 }}>
-                        {money(servicePrice)}
-                      </strong>
-                    </div>
-                    {form.has_room && (
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '6px', fontSize: '0.88rem', color: '#881c2d', fontWeight: 600 }}>
-                        <span>Private Room Add-on</span>
-                        <span>+₱100.00</span>
-                      </div>
-                    )}
-                    {form.has_room && (
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px', paddingTop: '8px', borderTop: '1px dashed #ebdcdb', fontSize: '1.05rem', fontWeight: 800 }}>
-                        <span>Total Estimated</span>
-                        <span style={{ color: '#881c2d' }}>{money(estimatedTotal)}</span>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                <button type="submit" className="primary-button booking-submit" disabled={submitting || servicesLoading}>
-                  {submitting ? 'Sending request...' : 'Submit appointment request'} <ArrowRight size={20} />
-                </button>
-                <p className="booking-disclaimer">By submitting, you agree that our branch staff may call or SMS you regarding this reservation.</p>
               </form>
-            </>
-          )}
-        </section>
-      </div>
-
-      <footer className="booking-footer" style={{
-        textAlign: 'center',
-        padding: '24px 16px 36px',
-        color: '#6d5357',
-        fontSize: '0.88rem',
-        lineHeight: 1.8
-      }}>
-        <div style={{ marginBottom: '6px' }}>
-          © {new Date().getFullYear()} WJ Wellness Spa <span>·</span> 2nd Floor JJMB Building, Brgy Gaya-gaya, SJDM Bulacan
+            )}
+          </div>
         </div>
+      </section>
+
+      {/* 7. BRANCH LOCATION & INTERACTIVE GOOGLE MAPS CARD */}
+      <section id="branch-location" style={{ padding: '60px 20px', maxWidth: '1240px', margin: '0 auto' }}>
+        <div style={{ textAlign: 'center', marginBottom: '32px' }}>
+          <span style={{ fontSize: '0.85rem', fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--brand-secondary, #2f6b4e)' }}>
+            VISIT OUR SANCTUARY
+          </span>
+          <h2 style={{ fontFamily: 'Georgia, serif', fontSize: '2.2rem', fontWeight: 800, margin: '6px 0 10px', color: 'var(--brand-primary, #234d38)' }}>
+            SPARAYA Branch Location
+          </h2>
+          <p style={{ color: 'var(--text-secondary, #3b5747)', fontSize: '0.98rem' }}>
+            Conveniently located in front of SM City San Jose del Monte along Quirino Highway.
+          </p>
+        </div>
+
         <div style={{
-          marginTop: '8px',
-          paddingTop: '8px',
-          borderTop: '1px solid #ebd9dc',
-          display: 'inline-block'
+          background: 'var(--bg-card, #ffffff)',
+          borderRadius: '24px',
+          overflow: 'hidden',
+          border: '1.5px solid var(--border-color, #d8e5db)',
+          boxShadow: '0 12px 35px rgba(35,77,56,0.08)'
         }}>
-          <strong style={{ color: '#881c2d', letterSpacing: '0.04em' }}>
-            📞 Contact Us Now: <a href="tel:09358548741" style={{ color: '#881c2d', textDecoration: 'none', fontWeight: 800 }}>0935-8548-741</a>
-          </strong>
+          {/* Location Header */}
+          <div style={{
+            padding: '20px 24px',
+            borderBottom: '1px solid var(--border-color, #d8e5db)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '14px',
+            background: 'var(--bg-card-alt, #f1f6f2)'
+          }}>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                <span style={{ fontSize: '1.3rem' }}>📍</span>
+                <strong style={{ fontSize: '1.1rem', color: 'var(--brand-primary, #234d38)' }}>
+                  SPARAYA Wellness and Beauty Center
+                </strong>
+              </div>
+              <div style={{ fontSize: '0.88rem', color: 'var(--text-secondary, #3b5747)' }}>
+                2nd Floor Brigino General Hospital Building, in front of SM City San Jose, San Jose del Monte, Bulacan
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+              <a
+                href="https://www.google.com/maps/dir/?api=1&destination=14.7854,121.0746&travelmode=driving"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  background: 'linear-gradient(135deg, #234d38 0%, #2f6b4e 100%)',
+                  color: '#ffffff',
+                  padding: '9px 18px',
+                  borderRadius: '10px',
+                  fontSize: '0.86rem',
+                  fontWeight: 700,
+                  textDecoration: 'none',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  boxShadow: '0 4px 12px rgba(35,77,56,0.25)'
+                }}
+              >
+                🚗 Get Directions ↗
+              </a>
+              <a
+                href="tel:09324324742"
+                style={{
+                  background: 'var(--bg-card, #ffffff)',
+                  color: 'var(--brand-primary, #234d38)',
+                  border: '1px solid var(--border-color, #d8e5db)',
+                  padding: '9px 16px',
+                  borderRadius: '10px',
+                  fontSize: '0.86rem',
+                  fontWeight: 700,
+                  textDecoration: 'none',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px'
+                }}
+              >
+                📞 Call 0932 432 4742
+              </a>
+            </div>
+          </div>
+
+          {/* Embedded Google Maps */}
+          <div style={{ width: '100%', height: '320px', background: '#eaf3ed' }}>
+            <iframe
+              title="Sparaya Wellness Location"
+              src="https://maps.google.com/maps?q=14.7854,121.0746+(SPARAYA%20Wellness%20and%20Beauty%20Center)&t=&z=17&ie=UTF8&iwloc=B&output=embed"
+              width="100%"
+              height="100%"
+              style={{ border: 0, display: 'block' }}
+              loading="lazy"
+              allowFullScreen
+            />
+          </div>
+
+          {/* Branch Details Footer Bar */}
+          <div style={{ padding: '16px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', fontSize: '0.86rem' }}>
+            <div>
+              <strong>Opening Hours:</strong> 8:00 AM – 11:00 PM Daily (Early Bird Promos until 3:00 PM)
+            </div>
+            <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+              <span>Facebook: <strong>Sparaya Wellness and Beauty Center</strong></span>
+              <span>Instagram: <strong>@sparaya.official</strong></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. FOOTER */}
+      <footer style={{ background: '#132e22', color: '#c8ded1', padding: '50px 20px 30px', borderTop: '1px solid #1e4533' }}>
+        <div style={{ maxWidth: '1240px', margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '35px', marginBottom: '40px' }}>
+          
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
+              <div style={{ width: '38px', height: '38px', borderRadius: '50%', background: '#2f6b4e', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ffffff' }}>
+                <Leaf size={20} />
+              </div>
+              <span style={{ fontFamily: 'Georgia, serif', fontSize: '1.4rem', fontWeight: 800, color: '#ffffff', letterSpacing: '0.04em' }}>
+                SPARAYA
+              </span>
+            </div>
+            <p style={{ fontSize: '0.9rem', lineHeight: 1.6, color: '#a1c2b0', margin: 0 }}>
+              Wellness and Beauty Center Services. Premier holistic therapies, Japanese headspa, restorative massage rituals, and skincare treatments in San Jose del Monte, Bulacan.
+            </p>
+          </div>
+
+          <div>
+            <h4 style={{ color: '#ffffff', fontSize: '1rem', fontWeight: 800, margin: '0 0 14px' }}>Contact &amp; Visit</h4>
+            <p style={{ fontSize: '0.88rem', lineHeight: 1.6, margin: '0 0 6px' }}>
+              📍 2nd Floor Brigino General Hospital Building, in front of SM City San Jose, SJDM Bulacan
+            </p>
+            <p style={{ fontSize: '0.88rem', margin: '0 0 6px' }}>
+              📞 Hotline: <a href="tel:09324324742" style={{ color: '#86efac', textDecoration: 'none', fontWeight: 700 }}>0932 432 4742</a>
+            </p>
+            <p style={{ fontSize: '0.88rem', margin: 0 }}>
+              ⏰ Daily Sessions: 8:00 AM – 11:00 PM
+            </p>
+          </div>
+
+          <div>
+            <h4 style={{ color: '#ffffff', fontSize: '1rem', fontWeight: 800, margin: '0 0 14px' }}>Staff &amp; Management</h4>
+            <p style={{ fontSize: '0.88rem', lineHeight: 1.5, color: '#a1c2b0', marginBottom: '14px' }}>
+              Staff and management can access appointments, therapist queue, and daily transaction logs.
+            </p>
+            <a 
+              href="/#login" 
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                background: 'rgba(255,255,255,0.08)',
+                color: '#86efac',
+                border: '1px solid rgba(134,239,172,0.3)',
+                padding: '8px 16px',
+                borderRadius: '8px',
+                textDecoration: 'none',
+                fontWeight: 700,
+                fontSize: '0.85rem'
+              }}
+            >
+              Sign In to Management ➔
+            </a>
+          </div>
+
+        </div>
+
+        <div style={{ maxWidth: '1240px', margin: '0 auto', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', fontSize: '0.82rem', color: '#7a9f87' }}>
+          <div>© {new Date().getFullYear()} SPARAYA Wellness and Beauty Center. All rights reserved.</div>
+          <div>Authorized Online Booking System</div>
         </div>
       </footer>
+
     </div>
   );
 }
