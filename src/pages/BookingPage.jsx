@@ -542,11 +542,6 @@ export function BookingPage({ notify }) {
                       style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                     />
                     <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(17,39,28,0.85) 0%, rgba(17,39,28,0.1) 60%, transparent 100%)' }} />
-                    
-                    {/* Sparaya Leaf Stamp */}
-                    <div style={{ position: 'absolute', top: '12px', left: '12px', width: '32px', height: '32px', borderRadius: '50%', background: 'rgba(255,255,255,0.92)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#234d38' }}>
-                      <Leaf size={16} />
-                    </div>
 
                     <div style={{ position: 'absolute', bottom: '10px', left: '14px', background: 'rgba(27,61,43,0.9)', color: '#a7f3d0', fontSize: '0.78rem', fontWeight: 800, padding: '3px 9px', borderRadius: '6px', letterSpacing: '0.04em' }}>
                       {svc.duration_minutes} MINS RITUAL

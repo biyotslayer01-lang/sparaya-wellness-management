@@ -37,13 +37,13 @@ export function LoginPage({ onLogin, notify }) {
 
         {/* SINGLE CENTERED HERO LOGO CARD - ROUND SPARAYA LOGO */}
         <div style={{
-          width: '210px',
-          height: '210px',
-          background: '#132e22',
+          width: '220px',
+          height: '220px',
+          background: '#123225',
           borderRadius: '50%',
-          padding: '6px',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.45), 0 0 40px rgba(134, 239, 172, 0.25)',
-          border: '3px solid #86efac',
+          padding: '0px',
+          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.45), 0 0 36px rgba(134, 239, 172, 0.2)',
+          border: '3px solid rgba(134, 239, 172, 0.75)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -55,7 +55,7 @@ export function LoginPage({ onLogin, notify }) {
           <img
             src="/sparaya-logo.jpg"
             alt="SPARAYA Wellness and Beauty Center"
-            style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }}
+            style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover', display: 'block' }}
           />
         </div>
 
