@@ -31,7 +31,44 @@ function PageRenderer({ page, user, refreshKey, onChanged, notify, setPage }) {
   }
 }
 
+const SITE_CLOSED = true;
+
 function App() {
+  if (SITE_CLOSED) {
+    return (
+      <div style={{
+        minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '24px',
+        background: 'radial-gradient(circle at 30% 20%, #183827 0%, #0d1712 70%)',
+        color: '#f2f7f4',
+        textAlign: 'center',
+        fontFamily: "'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif"
+      }}>
+        <div style={{
+          width: '140px',
+          height: '140px',
+          borderRadius: '50%',
+          overflow: 'hidden',
+          border: '2.5px solid rgba(134, 239, 172, 0.7)',
+          boxShadow: '0 16px 40px rgba(0,0,0,0.45)',
+          marginBottom: '24px'
+        }}>
+          <img src="/sparaya-logo.jpg" alt="SPARAYA" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+        </div>
+        <h1 style={{ fontFamily: 'Georgia, serif', fontSize: 'clamp(1.6rem, 4vw, 2.2rem)', margin: '0 0 12px', color: '#ffffff' }}>
+          Temporarily Unavailable
+        </h1>
+        <p style={{ maxWidth: '420px', color: '#c8ded1', fontSize: '0.98rem', lineHeight: 1.6, margin: 0 }}>
+          This website is currently closed for updates and maintenance. Please check back again soon.
+        </p>
+      </div>
+    );
+  }
+
   const [user, setUser] = useState(null);
   const [booting, setBooting] = useState(true);
   const [page, setPageState] = useState(getPageFromHash);
