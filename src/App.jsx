@@ -31,7 +31,7 @@ function PageRenderer({ page, user, refreshKey, onChanged, notify, setPage }) {
   }
 }
 
-const SITE_CLOSED = true;
+const SITE_CLOSED = false;
 
 function App() {
   if (SITE_CLOSED) {
