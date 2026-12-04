@@ -131,7 +131,7 @@ function App() {
     try { await api('/api/auth/logout', { method: 'POST' }); } catch (_error) { /* clear local session */ }
     setUser(null);
     setShowSignoutModal(false);
-    navigate('dashboard');
+    navigate('login');
     notify('You have been signed out.');
   };
 
@@ -150,7 +150,9 @@ function App() {
   }
 
   const isBookingPath = window.location.pathname === '/book' || hash === '#book' || hash === '#/book';
-  if (isBookingPath) return (
+  const isLoginPath = hash === '#login' || hash === '#/login';
+
+  if (isBookingPath || (!user && !isLoginPath)) return (
     <>
       <BookingPage notify={notify} />
       {toast && <Toast toast={toast} onClose={() => setToast(null)} />}

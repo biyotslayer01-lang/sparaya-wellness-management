@@ -186,7 +186,7 @@ export function LoginPage({ onLogin, notify }) {
                 transition: 'all 0.2s ease'
               }}
             >
-              Book Online <ArrowRight size={17} />
+              Visit Website <ArrowRight size={17} />
             </a>
           </div>
 

@@ -3426,6 +3426,7 @@ html, body, #root, .sparaya-booking-page {
   }
 
   /* Sections padding & headings */
+  #about-sparaya,
   #how-it-works,
   #services-menu,
   #reservation-section,
@@ -3436,6 +3437,7 @@ html, body, #root, .sparaya-booking-page {
     padding-bottom: 44px !important;
   }
 
+  #about-sparaya h2,
   #how-it-works h2,
   #services-menu h2,
   #reservation-section h2,
