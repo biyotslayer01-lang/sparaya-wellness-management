@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Leaf, LockKeyhole, LogOut } from 'lucide-react';
+import { X, Sparkles, LockKeyhole, LogOut } from 'lucide-react';
 import { NAV_ITEMS, ROLE_LABELS } from './Common';
 
 export function Sidebar({ user, page, setPage, logout, mobileNav, setMobileNav, onChangePassword }) {
@@ -34,7 +34,7 @@ export function Sidebar({ user, page, setPage, logout, mobileNav, setMobileNav, 
         </nav>
         <div className="sidebar-bottom">
           <div className="sidebar-help">
-            <div className="help-icon"><Leaf size={20} /></div>
+            <div className="help-icon"><Sparkles size={19} /></div>
             <div><strong>Wellness in order.</strong><span>San Jose del Monte Branch</span></div>
           </div>
           <div className="profile-card">

@@ -148,15 +148,14 @@ function formatLocalDate(d) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 function branchHours(_date) {
-  return '14:00';
+  return '08:00';
 }
 function parseTimeToMinutes(timeStr) {
   if (!timeStr || typeof timeStr !== 'string') return 0;
   const [h, m] = timeStr.split(':').map(Number);
-  // Business day starts at 14:00 (14 * 60 = 840 mins) and runs until 03:00 next morning (27 * 60 = 1620 mins)
-  // Times 00:00 to 03:00 are treated as past midnight (add 24 hours = 1440 mins)
-  if (h < 6) {
-    return (h + 24) * 60 + m;
+  // SPARAYA operates 8:00 AM (08:00) to 12:00 MN (24:00 / 00:00)
+  if (h === 0) {
+    return 24 * 60 + m;
   }
   return h * 60 + m;
 }
@@ -166,8 +165,8 @@ function withinBusinessHours(_date, startTime, endTime) {
   if (endMins <= startMins) {
     endMins += 24 * 60;
   }
-  const openMins = 14 * 60; // 2:00 PM (14:00)
-  const closeMins = 27 * 60; // 3:00 AM (03:00 next day)
+  const openMins = 8 * 60;  // 8:00 AM (08:00)
+  const closeMins = 24 * 60; // 12:00 MN (24:00)
   return startMins >= openMins && endMins <= closeMins;
 }
 function validDate(value) {
@@ -255,7 +254,7 @@ app.get('/api/public/services', (_req, res) => {
   res.json({ services });
 });
 app.get('/api/public/therapists', (_req, res) => {
-  const therapists = db.prepare('SELECT id,name,gender,is_absent FROM therapists WHERE active = 1 ORDER BY gender ASC, name ASC').all();
+  const therapists = db.prepare('SELECT id,name,gender,role,shift_schedule,is_absent FROM therapists WHERE active = 1 ORDER BY id ASC').all();
   res.json({ therapists });
 });
 app.post('/api/public/appointments', (req, res) => {
@@ -287,7 +286,7 @@ app.post('/api/public/appointments', (req, res) => {
   }
   const endTime = addMinutes(startTime, service.duration_minutes);
   if (!withinBusinessHours(date, startTime, endTime)) {
-    return res.status(400).json({ error: 'Appointments must fit within branch hours: 2:00 PM to 3:00 AM daily.' });
+    return res.status(400).json({ error: 'Appointments must fit within branch hours: 8:00 AM to 12:00 MN daily.' });
   }
   const customer = db.prepare('SELECT id, full_name, email FROM customers WHERE phone = ? ORDER BY id LIMIT 1').get(cleanPhone);
   const create = db.transaction(() => {
@@ -379,15 +378,17 @@ app.get('/api/therapists', (req, res) => {
   if (!['owner', 'admin', 'receptionist', 'therapist'].includes(req.user.role)) return res.status(403).json({ error: 'Access denied.' });
   const therapists = req.user.role === 'therapist'
     ? db.prepare(`SELECT t.*, (SELECT COUNT(*) FROM appointments a WHERE a.therapist_id=t.id AND a.status IN ('pending','confirmed')) AS active_appointments FROM therapists t WHERE t.id=?`).all(req.user.therapist_id)
-    : db.prepare(`SELECT t.*, (SELECT COUNT(*) FROM appointments a WHERE a.therapist_id=t.id AND a.status IN ('pending','confirmed')) AS active_appointments FROM therapists t ORDER BY t.gender ASC, t.name ASC`).all();
+    : db.prepare(`SELECT t.*, (SELECT COUNT(*) FROM appointments a WHERE a.therapist_id=t.id AND a.status IN ('pending','confirmed')) AS active_appointments FROM therapists t ORDER BY t.id ASC`).all();
   res.json({ therapists });
 });
 app.post('/api/therapists', managers, (req, res) => {
   const name = String(req.body?.name || '').trim();
   const phone = String(req.body?.phone || '').trim();
   const gender = req.body?.gender === 'male' ? 'male' : 'female';
+  const role = String(req.body?.role || 'Therapist').trim() || 'Therapist';
+  const shiftSchedule = String(req.body?.shift_schedule || '').trim();
   if (!name || name.length > 120) return res.status(400).json({ error: 'Enter a therapist name.' });
-  const result = db.prepare('INSERT INTO therapists (name,phone,gender,is_absent) VALUES (?,?,?,0)').run(name, phone, gender);
+  const result = db.prepare('INSERT INTO therapists (name,phone,gender,role,shift_schedule,is_absent) VALUES (?,?,?,?,?,0)').run(name, phone, gender, role, shiftSchedule);
   audit(req.user.id, 'CREATE', 'therapist', result.lastInsertRowid, name);
   res.status(201).json({ message: 'Therapist added successfully.' });
 });
@@ -396,10 +397,12 @@ app.put('/api/therapists/:id', managers, (req, res) => {
   const name = String(req.body?.name || '').trim();
   const phone = String(req.body?.phone || '').trim();
   const gender = req.body?.gender === 'male' ? 'male' : 'female';
+  const role = String(req.body?.role || 'Therapist').trim() || 'Therapist';
+  const shiftSchedule = String(req.body?.shift_schedule || '').trim();
   const active = req.body?.active === false ? 0 : 1;
   const isAbsent = req.body?.is_absent ? 1 : 0;
   if (!name || name.length > 120) return res.status(400).json({ error: 'Enter a therapist name.' });
-  const result = db.prepare('UPDATE therapists SET name=?,phone=?,gender=?,active=?,is_absent=? WHERE id=?').run(name, phone, gender, active, isAbsent, id);
+  const result = db.prepare('UPDATE therapists SET name=?,phone=?,gender=?,role=?,shift_schedule=?,active=?,is_absent=? WHERE id=?').run(name, phone, gender, role, shiftSchedule, active, isAbsent, id);
   if (!result.changes) return res.status(404).json({ error: 'Therapist not found.' });
   audit(req.user.id, 'UPDATE', 'therapist', id, `${name} (absent=${isAbsent})`);
   res.json({ message: 'Therapist updated successfully.' });
@@ -475,7 +478,7 @@ app.post('/api/appointments', staff, (req, res) => {
   if (!customer || !service || (therapistId && !therapist)) return res.status(400).json({ error: 'One of the selected records is unavailable.' });
   if (therapist && therapist.is_absent) return res.status(400).json({ error: 'The selected therapist is currently marked ABSENT today.' });
   const endTime = addMinutes(startTime, service.duration_minutes);
-  if (!withinBusinessHours(date, startTime, endTime)) return res.status(400).json({ error: 'Appointments must fit within branch hours: 2:00 PM to 3:00 AM daily.' });
+  if (!withinBusinessHours(date, startTime, endTime)) return res.status(400).json({ error: 'Appointments must fit within branch hours: 8:00 AM to 12:00 MN daily.' });
   if (customerOverlaps(customerId, date, startTime, endTime)) return res.status(409).json({ error: 'This customer already has an appointment during that time.' });
   if (overlaps(therapistId, date, startTime, endTime)) return res.status(409).json({ error: 'The selected therapist is already booked during that time.' });
   const result = db.prepare(`INSERT INTO appointments (customer_id,service_id,therapist_id,appointment_date,start_time,end_time,status,source,notes,has_room,room_fee,created_by)
@@ -518,7 +521,7 @@ app.patch('/api/appointments/:id', staff, (req, res) => {
 
   const endTime = addMinutes(startTime, service.duration_minutes);
   if (!withinBusinessHours(appointmentDate, startTime, endTime)) {
-    return res.status(400).json({ error: 'Appointments must fit within branch hours: 2:00 PM to 3:00 AM daily.' });
+    return res.status(400).json({ error: 'Appointments must fit within branch hours: 8:00 AM to 12:00 MN daily.' });
   }
 
   if (therapistId && !db.prepare('SELECT id FROM therapists WHERE id=? AND active=1').get(therapistId)) {
@@ -737,7 +740,8 @@ app.post('/api/payments', staff, (req, res) => {
 app.get('/api/inventory', staff, (req, res) => {
   const items = db.prepare(`SELECT i.*,
     (SELECT COUNT(*) FROM stock_movements m WHERE m.item_id=i.id) AS movement_count
-    FROM inventory_items i WHERE i.active=1 ORDER BY (i.quantity <= i.minimum_quantity) DESC,i.name`).all();
+    FROM inventory_items i WHERE i.active=1
+    ORDER BY CASE WHEN i.status_alert='ORDERED' THEN 0 WHEN i.quantity <= i.minimum_quantity AND i.minimum_quantity > 0 THEN 1 ELSE 2 END, i.sku ASC, i.name ASC`).all();
   res.json({ items });
 });
 app.post('/api/inventory', managers, (req, res) => {
@@ -747,11 +751,17 @@ app.post('/api/inventory', managers, (req, res) => {
   const unit = String(req.body?.unit || 'pcs').trim();
   const quantity = Number(req.body?.quantity || 0);
   const minimum = Number(req.body?.minimum_quantity || 0);
+  const statusAlert = ['SAFE', 'ORDERED', 'LOW STOCK'].includes(String(req.body?.status_alert || '').toUpperCase())
+    ? String(req.body.status_alert).toUpperCase()
+    : 'SAFE';
+  const unitPrice = Number(req.body?.unit_price || 0);
+  const deliveryDate = String(req.body?.delivery_date || '').trim();
+  const encodedBy = String(req.body?.encoded_by || req.user.full_name || '').trim();
   if (!name || name.length > 120 || !Number.isFinite(quantity) || quantity < 0 || !Number.isFinite(minimum) || minimum < 0) return res.status(400).json({ error: 'Enter a valid item name and stock quantity.' });
 
   const createItem = db.transaction(() => {
-    const result = db.prepare('INSERT INTO inventory_items (name,category,sku,unit,quantity,minimum_quantity) VALUES (?,?,?,?,?,?)')
-      .run(name, category, sku, unit, quantity, minimum);
+    const result = db.prepare('INSERT INTO inventory_items (name,category,sku,unit,quantity,minimum_quantity,status_alert,unit_price,delivery_date,encoded_by) VALUES (?,?,?,?,?,?,?,?,?,?)')
+      .run(name, category, sku, unit, quantity, minimum, statusAlert, Number.isFinite(unitPrice) && unitPrice >= 0 ? unitPrice : 0, deliveryDate, encodedBy);
     const itemId = result.lastInsertRowid;
     if (quantity > 0) {
       db.prepare("INSERT INTO stock_movements (item_id,movement_type,quantity,note,created_by) VALUES (?,'stock-in',?,?,?)")
@@ -771,9 +781,15 @@ app.put('/api/inventory/:id', managers, (req, res) => {
   const sku = String(req.body?.sku || '').trim();
   const unit = String(req.body?.unit || 'pcs').trim();
   const minimum = Number(req.body?.minimum_quantity || 0);
+  const statusAlert = ['SAFE', 'ORDERED', 'LOW STOCK'].includes(String(req.body?.status_alert || '').toUpperCase())
+    ? String(req.body.status_alert).toUpperCase()
+    : 'SAFE';
+  const unitPrice = Number(req.body?.unit_price || 0);
+  const deliveryDate = String(req.body?.delivery_date || '').trim();
+  const encodedBy = String(req.body?.encoded_by || '').trim();
   if (!name || name.length > 120 || !Number.isFinite(minimum) || minimum < 0) return res.status(400).json({ error: 'Enter valid item information.' });
-  const result = db.prepare(`UPDATE inventory_items SET name=?,category=?,sku=?,unit=?,minimum_quantity=?,updated_at=datetime('now','localtime') WHERE id=?`)
-    .run(name, category, sku, unit, minimum, id);
+  const result = db.prepare(`UPDATE inventory_items SET name=?,category=?,sku=?,unit=?,minimum_quantity=?,status_alert=?,unit_price=?,delivery_date=?,encoded_by=?,updated_at=datetime('now','localtime') WHERE id=?`)
+    .run(name, category, sku, unit, minimum, statusAlert, Number.isFinite(unitPrice) && unitPrice >= 0 ? unitPrice : 0, deliveryDate, encodedBy, id);
   if (!result.changes) return res.status(404).json({ error: 'Inventory item not found.' });
   audit(req.user.id, 'UPDATE', 'inventory_item', id, name);
   res.json({ message: 'Inventory item updated successfully.' });

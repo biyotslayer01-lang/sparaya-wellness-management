@@ -3312,7 +3312,7 @@ html, body, #root, .sparaya-booking-page {
 
   .sparaya-mobile-subnav {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     border-top: 1px solid var(--border-color, #d8e5db);
     background: var(--bg-card-alt, #f1f6f2);
   }

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Download, CalendarDays, Banknote, Package, AlertTriangle, FileBarChart2, ShieldCheck, Stethoscope } from 'lucide-react';
+import * as XLSX from 'xlsx';
+import { Download, CalendarDays, Banknote, Package, AlertTriangle, FileBarChart2, ShieldCheck, Stethoscope, FileSpreadsheet } from 'lucide-react';
 import { PageHeading, StatCard, EmptyState, LoadingLine, InlineError, ReceiptIcon, useApiData } from '../components/Common';
 import { TransactionTable } from './TransactionsPage';
 import { dateLabel, money, titleCase, todayString } from '../api';
@@ -38,6 +39,30 @@ export function ReportsPage({ refreshKey }) {
     URL.revokeObjectURL(url);
   };
 
+  const exportExcel = () => {
+    if (!data?.transactions?.length) return;
+    const rows = data.transactions.map((t) => ({
+      'Transaction ID': `TXN-${t.id}`,
+      'Customer': t.customer_name,
+      'Service': t.service_name,
+      'Date': t.appointment_date,
+      'Time': t.start_time,
+      'Method': t.method,
+      'Discount Type': t.discount_type || 'None',
+      'Discount Amount': Number(t.discount_amount || 0),
+      'Amount Paid': Number(t.amount || 0),
+      'Reference': t.reference || ''
+    }));
+    const sheet = XLSX.utils.json_to_sheet(rows);
+    sheet['!cols'] = [
+      { wch: 15 }, { wch: 24 }, { wch: 30 }, { wch: 12 }, { wch: 10 },
+      { wch: 12 }, { wch: 16 }, { wch: 16 }, { wch: 14 }, { wch: 20 }
+    ];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, sheet, 'SPARAYA Sales');
+    XLSX.writeFile(wb, `SPARAYA-Sales-${period}-${date}.xlsx`);
+  };
+
   return (
     <>
       <PageHeading
@@ -67,6 +92,9 @@ export function ReportsPage({ refreshKey }) {
             value={date}
             onChange={(e) => { setDate(e.target.value); setRefresh((v) => v + 1); }}
           />
+          <button className="secondary-button" onClick={exportExcel} disabled={!data?.transactions?.length}>
+            <FileSpreadsheet size={15} /> Export Excel
+          </button>
           <button className="secondary-button" onClick={exportCsv} disabled={!data?.transactions?.length}>
             <Download size={15} /> Export CSV
           </button>

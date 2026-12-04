@@ -17,8 +17,9 @@ export const NAV_ITEMS = [
   { id: 'dashboard', label: 'Overview', icon: LayoutDashboard, roles: ['owner', 'admin', 'receptionist', 'therapist'] },
   { id: 'appointments', label: 'Appointments', icon: CalendarDays, roles: ['owner', 'admin', 'receptionist', 'therapist'] },
   { id: 'customers', label: 'Customers', icon: Users, roles: ['owner', 'admin', 'receptionist'] },
-  { id: 'therapists', label: 'Therapists', icon: Stethoscope, roles: ['owner', 'admin', 'receptionist'] },
+  { id: 'therapists', label: 'Therapists & Staff', icon: Stethoscope, roles: ['owner', 'admin', 'receptionist'] },
   { id: 'services', label: 'Services & prices', icon: Sparkles, roles: ['owner', 'admin'] },
+  { id: 'inventory', label: 'Inventory', icon: Boxes, roles: ['owner', 'admin', 'receptionist'] },
   { id: 'transactions', label: 'Transactions', icon: Wallet, roles: ['owner', 'admin', 'receptionist'] },
   { id: 'reports', label: 'Sales reports', icon: FileBarChart2, roles: ['owner', 'admin'] },
   { id: 'users', label: 'User accounts', icon: UserCog, roles: ['owner', 'admin'] }
@@ -28,8 +29,9 @@ export const PAGE_TITLES = {
   dashboard: ['Good day', 'Here is what is happening at your branch today.'],
   appointments: ['Appointments', 'Manage reservations, walk-ins, and therapist schedules.'],
   customers: ['Customer directory', 'Keep customer details organized and easy to retrieve.'],
-  therapists: ['Therapist management', 'Manage therapist profiles, attendance (ABSENT/PRESENT), and workloads.'],
+  therapists: ['Therapist & staff roster', 'Manage roles, shift schedules, and live attendance (ABSENT/PRESENT).'],
   services: ['Services & pricing', 'Maintain the services offered by your branch.'],
+  inventory: ['Inventory control', 'Track SPAraya supplies, stock levels, replenishment alerts, and Excel exports.'],
   transactions: ['Transactions', 'Record customer payments and review transaction history.'],
   reports: ['Sales reports', 'Review recorded sales and therapist workload summaries.'],
   users: ['User accounts', 'Control access based on each team member’s responsibilities.']

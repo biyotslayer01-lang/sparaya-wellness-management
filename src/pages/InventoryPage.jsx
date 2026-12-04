@@ -1,7 +1,11 @@
-import React, { useState } from 'react';
-import { Package, AlertTriangle, Boxes, Search, History, ArrowDownRight, ArrowUpRight, Pencil, ShieldCheck, Plus, CheckCircle2 } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import * as XLSX from 'xlsx';
+import {
+  Package, AlertTriangle, Boxes, Search, History, ArrowDownRight,
+  ArrowUpRight, Pencil, ShieldCheck, Plus, CheckCircle2, FileSpreadsheet, Clock3
+} from 'lucide-react';
 import { PageHeading, StatCard, EmptyState, LoadingLine, InlineError, Modal, Field, useApiData } from '../components/Common';
-import { api, titleCase } from '../api';
+import { api, money, titleCase } from '../api';
 
 export function InventoryPage({ user, refreshKey, onChanged, notify }) {
   const { data, loading, error } = useApiData('/api/inventory', refreshKey);
@@ -10,23 +14,81 @@ export function InventoryPage({ user, refreshKey, onChanged, notify }) {
   const [editing, setEditing] = useState(null);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
-  const [form, setForm] = useState({ name: '', category: 'General', sku: '', unit: 'pcs', quantity: '0', minimum_quantity: '5' });
+  const [categoryFilter, setCategoryFilter] = useState('ALL');
+  const [form, setForm] = useState({
+    name: '',
+    category: 'Massage',
+    sku: '',
+    unit: 'pcs',
+    quantity: '0',
+    minimum_quantity: '0',
+    status_alert: 'SAFE',
+    unit_price: '0',
+    delivery_date: '',
+    encoded_by: ''
+  });
   const [movement, setMovement] = useState({ movement_type: 'stock-in', quantity: '1', note: '' });
   const [historyItem, setHistoryItem] = useState(null);
   const [historyRows, setHistoryRows] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const items = (data?.items || []).filter((item) =>
-    item.name.toLowerCase().includes(search.toLowerCase()) &&
-    (filter === 'all' || (filter === 'low' ? item.quantity <= item.minimum_quantity : item.quantity > item.minimum_quantity))
-  );
+  const allItems = data?.items || [];
+
+  const categories = useMemo(() => {
+    const set = new Set(allItems.map((i) => i.category || 'General'));
+    return ['ALL', ...Array.from(set).sort()];
+  }, [allItems]);
+
+  const items = allItems.filter((item) => {
+    const q = search.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      item.name.toLowerCase().includes(q) ||
+      (item.sku || '').toLowerCase().includes(q) ||
+      (item.category || '').toLowerCase().includes(q);
+    const matchesCategory = categoryFilter === 'ALL' || (item.category || 'General') === categoryFilter;
+    const isLow = item.minimum_quantity > 0 && item.quantity <= item.minimum_quantity;
+    const isOrdered = String(item.status_alert || '').toUpperCase() === 'ORDERED';
+    const matchesStatus =
+      filter === 'all' ||
+      (filter === 'ordered' && isOrdered) ||
+      (filter === 'low' && isLow) ||
+      (filter === 'safe' && !isOrdered && !isLow);
+    return matchesSearch && matchesCategory && matchesStatus;
+  });
 
   const managers = ['owner', 'admin'].includes(user.role);
 
   const openItem = (item = null) => {
     setEditing(item);
-    setForm(item ? { name: item.name, category: item.category || 'General', sku: item.sku || '', unit: item.unit, quantity: String(item.quantity), minimum_quantity: String(item.minimum_quantity) } : { name: '', category: 'General', sku: '', unit: 'pcs', quantity: '0', minimum_quantity: '5' });
+    setForm(
+      item
+        ? {
+            name: item.name,
+            category: item.category || 'General',
+            sku: item.sku || '',
+            unit: item.unit || 'pcs',
+            quantity: String(item.quantity ?? 0),
+            minimum_quantity: String(item.minimum_quantity ?? 0),
+            status_alert: item.status_alert || 'SAFE',
+            unit_price: String(item.unit_price ?? 0),
+            delivery_date: item.delivery_date || '',
+            encoded_by: item.encoded_by || ''
+          }
+        : {
+            name: '',
+            category: 'Massage',
+            sku: '',
+            unit: 'pcs',
+            quantity: '0',
+            minimum_quantity: '0',
+            status_alert: 'SAFE',
+            unit_price: '0',
+            delivery_date: '',
+            encoded_by: ''
+          }
+    );
     setShowItem(true);
   };
 
@@ -36,7 +98,12 @@ export function InventoryPage({ user, refreshKey, onChanged, notify }) {
     try {
       await api(editing ? `/api/inventory/${editing.id}` : '/api/inventory', {
         method: editing ? 'PUT' : 'POST',
-        body: JSON.stringify({ ...form, quantity: Number(form.quantity), minimum_quantity: Number(form.minimum_quantity) })
+        body: JSON.stringify({
+          ...form,
+          quantity: Number(form.quantity || 0),
+          minimum_quantity: Number(form.minimum_quantity || 0),
+          unit_price: Number(form.unit_price || 0)
+        })
       });
       notify(editing ? 'Inventory item updated.' : 'Inventory item added.');
       setShowItem(false);
@@ -80,30 +147,87 @@ export function InventoryPage({ user, refreshKey, onChanged, notify }) {
     }
   };
 
+  const exportExcel = () => {
+    if (!items.length) {
+      notify('No inventory rows to export.', 'error');
+      return;
+    }
+    const rows = items.map((item) => ({
+      'SKU / ID': item.sku || '',
+      'Product Name': item.name,
+      'Category': item.category || 'General',
+      'Current Stock': Number(item.quantity || 0),
+      'Unit': item.unit || 'pcs',
+      'Min Level': Number(item.minimum_quantity || 0),
+      'Status Alert': item.status_alert || 'SAFE',
+      'Price (PHP)': Number(item.unit_price || 0),
+      'Delivery Date': item.delivery_date || '',
+      'Encoded By': item.encoded_by || ''
+    }));
+    const worksheet = XLSX.utils.json_to_sheet(rows);
+    worksheet['!cols'] = [
+      { wch: 12 },
+      { wch: 30 },
+      { wch: 18 },
+      { wch: 14 },
+      { wch: 10 },
+      { wch: 12 },
+      { wch: 14 },
+      { wch: 14 },
+      { wch: 16 },
+      { wch: 18 }
+    ];
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'SPARAYA Inventory');
+    XLSX.writeFile(workbook, 'SPARAYA-Inventory-List.xlsx');
+    notify('Excel file (SPARAYA-Inventory-List.xlsx) downloaded.');
+  };
+
+  const orderedCount = allItems.filter((i) => String(i.status_alert || '').toUpperCase() === 'ORDERED').length;
+  const lowCount = allItems.filter((i) => i.minimum_quantity > 0 && i.quantity <= i.minimum_quantity).length;
+
   return (
     <>
       <PageHeading
         title="Inventory control"
-        description="Track product and supply quantities, stock movements, and items that need replenishment."
+        description="Monitor SPAraya product stocks, minimum thresholds, ordered supplies, and export to Excel."
+        secondaryAction={exportExcel}
+        secondaryActionLabel="Export Excel (.xlsx)"
+        secondaryActionIcon={FileSpreadsheet}
         action={managers ? () => openItem() : null}
         actionLabel="Add inventory item"
         actionIcon={Plus}
       />
       <div className="stats-grid compact-stats">
-        <StatCard label="Active items" value={loading ? '—' : data?.items?.length ?? 0} detail="Products and supplies" icon={Package} tone="green" />
-        <StatCard label="Low-stock alerts" value={loading ? '—' : (data?.items || []).filter((i) => i.quantity <= i.minimum_quantity).length} detail="At or below minimum" icon={AlertTriangle} tone="rose" />
-        <StatCard label="Total units" value={loading ? '—' : (data?.items || []).reduce((sum, i) => sum + Number(i.quantity), 0).toLocaleString()} detail="Across active items" icon={Boxes} tone="blue" />
+        <StatCard label="Active items" value={loading ? '—' : allItems.length} detail="SPARAYA supplies & products" icon={Package} tone="green" />
+        <StatCard label="Low-stock alerts" value={loading ? '—' : lowCount} detail="At or below min level" icon={AlertTriangle} tone="rose" />
+        <StatCard label="Ordered items" value={loading ? '—' : orderedCount} detail="Pending replenishment" icon={Clock3} tone="gold" />
+        <StatCard label="Categories" value={loading ? '—' : Math.max(0, categories.length - 1)} detail="Grouped supply sections" icon={Boxes} tone="blue" />
       </div>
       <section className="panel table-panel">
-        <div className="table-toolbar">
+        <div className="table-toolbar" style={{ flexWrap: 'wrap', gap: '12px' }}>
           <div className="filter-tabs">
-            <button className={filter === 'all' ? 'selected' : ''} onClick={() => setFilter('all')}>All items</button>
-            <button className={filter === 'low' ? 'selected' : ''} onClick={() => setFilter('low')}>Low stock</button>
-            <button className={filter === 'healthy' ? 'selected' : ''} onClick={() => setFilter('healthy')}>In stock</button>
+            <button className={filter === 'all' ? 'selected' : ''} onClick={() => setFilter('all')}>All ({allItems.length})</button>
+            <button className={filter === 'safe' ? 'selected' : ''} onClick={() => setFilter('safe')}>Safe</button>
+            <button className={filter === 'ordered' ? 'selected' : ''} onClick={() => setFilter('ordered')}>Ordered ({orderedCount})</button>
+            <button className={filter === 'low' ? 'selected' : ''} onClick={() => setFilter('low')}>Low stock ({lowCount})</button>
           </div>
-          <div className="toolbar-search">
-            <Search size={16} />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search inventory" />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <select
+              className="table-select"
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              aria-label="Filter by category"
+              style={{ maxWidth: '200px', height: '38px' }}
+            >
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>{cat === 'ALL' ? 'All Categories' : cat}</option>
+              ))}
+            </select>
+            <div className="toolbar-search">
+              <Search size={16} />
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search SKU, item, category" />
+            </div>
           </div>
         </div>
         {error && <InlineError message={error} />}
@@ -114,85 +238,115 @@ export function InventoryPage({ user, refreshKey, onChanged, notify }) {
             <table>
               <thead>
                 <tr>
-                  <th>ITEM</th>
+                  <th>SKU / ID</th>
+                  <th>PRODUCT NAME</th>
                   <th>CATEGORY</th>
-                  <th>AVAILABLE</th>
-                  <th>MINIMUM</th>
-                  <th>STOCK STATUS</th>
+                  <th>CURRENT STOCK</th>
+                  <th>MIN LEVEL</th>
+                  <th>STATUS ALERT</th>
+                  <th>UNIT PRICE</th>
                   <th>ACTION</th>
                 </tr>
               </thead>
               <tbody>
-                {items.map((item) => (
-                  <tr key={item.id}>
-                    <td>
-                      <div className="cell-primary">{item.name}</div>
-                      <div className="cell-muted">{item.sku || 'No SKU'} · {item.unit}</div>
-                    </td>
-                    <td>{item.category}</td>
-                    <td><strong className="stock-number">{Number(item.quantity).toLocaleString()} <small>{item.unit}</small></strong></td>
-                    <td>{Number(item.minimum_quantity).toLocaleString()} {item.unit}</td>
-                    <td>
-                      {item.quantity <= item.minimum_quantity ? (
-                        <span className="low-stock-pill"><AlertTriangle size={13} /> Low stock</span>
-                      ) : (
-                        <span className="in-stock-pill"><CheckCircle2 size={13} /> In stock</span>
-                      )}
-                    </td>
-                    <td>
-                      <div className="action-row">
-                        <button className="mini-action" onClick={() => openHistory(item)} title="View stock history">
-                          <History size={15} />
-                        </button>
-                        {managers && (
-                          <>
-                            <button
-                              className="mini-action confirm"
-                              onClick={() => { setMovement({ movement_type: 'stock-in', quantity: '1', note: '' }); setShowMovement(item); }}
-                              title="Stock in"
-                            >
-                              <ArrowDownRight size={15} />
-                            </button>
-                            <button
-                              className="mini-action danger"
-                              onClick={() => { setMovement({ movement_type: 'stock-out', quantity: '1', note: '' }); setShowMovement(item); }}
-                              title="Stock out"
-                            >
-                              <ArrowUpRight size={15} />
-                            </button>
-                            <button className="mini-action" onClick={() => openItem(item)} title="Edit item">
-                              <Pencil size={15} />
-                            </button>
-                          </>
+                {items.map((item) => {
+                  const isOrdered = String(item.status_alert || '').toUpperCase() === 'ORDERED';
+                  const isLow = item.minimum_quantity > 0 && item.quantity <= item.minimum_quantity;
+                  return (
+                    <tr key={item.id}>
+                      <td><strong className="cell-primary" style={{ fontFamily: 'monospace' }}>{item.sku || '—'}</strong></td>
+                      <td>
+                        <div className="cell-primary">{item.name}</div>
+                        {(item.delivery_date || item.encoded_by) && (
+                          <div className="cell-muted">
+                            {[item.delivery_date, item.encoded_by].filter(Boolean).join(' · ')}
+                          </div>
                         )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                      <td><span className="cell-badge" style={{ padding: '3px 9px', borderRadius: '8px', fontSize: '0.78rem', fontWeight: 700, background: 'var(--chip-bg, #eaf3ed)', color: 'var(--chip-color, #1e4d35)' }}>{item.category || 'General'}</span></td>
+                      <td><strong className="stock-number">{Number(item.quantity).toLocaleString()} <small>{item.unit}</small></strong></td>
+                      <td>{Number(item.minimum_quantity).toLocaleString()} {item.unit}</td>
+                      <td>
+                        {isOrdered ? (
+                          <span className="status-pill status-pending"><i /> ORDERED</span>
+                        ) : isLow ? (
+                          <span className="low-stock-pill"><AlertTriangle size={13} /> LOW STOCK</span>
+                        ) : (
+                          <span className="in-stock-pill"><CheckCircle2 size={13} /> SAFE</span>
+                        )}
+                      </td>
+                      <td><span className="cell-primary">{Number(item.unit_price) > 0 ? money(item.unit_price) : '—'}</span></td>
+                      <td>
+                        <div className="action-row">
+                          <button className="mini-action" onClick={() => openHistory(item)} title="View stock history">
+                            <History size={15} />
+                          </button>
+                          {managers && (
+                            <>
+                              <button
+                                className="mini-action confirm"
+                                onClick={() => { setMovement({ movement_type: 'stock-in', quantity: '1', note: '' }); setShowMovement(item); }}
+                                title="Stock in"
+                              >
+                                <ArrowDownRight size={15} />
+                              </button>
+                              <button
+                                className="mini-action danger"
+                                onClick={() => { setMovement({ movement_type: 'stock-out', quantity: '1', note: '' }); setShowMovement(item); }}
+                                title="Stock out"
+                              >
+                                <ArrowUpRight size={15} />
+                              </button>
+                              <button className="mini-action" onClick={() => openItem(item)} title="Edit item">
+                                <Pencil size={15} />
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         ) : (
-          <EmptyState icon={Package} title="No inventory items found" description="Add products and supplies to begin monitoring branch stock." />
+          <EmptyState icon={Package} title="No inventory items found" description="Try clearing filters or add a new supply item." />
         )}
       </section>
       <div className="inventory-footnote">
-        <ShieldCheck size={16} /> Stock-out entries cannot exceed the available quantity. Every stock movement is recorded with its user and timestamp.
+        <ShieldCheck size={16} /> Stock-out entries cannot exceed available quantity. Use Export Excel (.xlsx) to download the live workbook anytime.
       </div>
 
       {showItem && (
-        <Modal title={editing ? 'Edit inventory item' : 'Add inventory item'} subtitle="Set the item details and minimum quantity for low-stock alerts." onClose={() => setShowItem(false)}>
+        <Modal title={editing ? 'Edit inventory item' : 'Add inventory item'} subtitle="Set product details, minimum stock level, and status alert." onClose={() => setShowItem(false)}>
           <form onSubmit={saveItem} className="modal-form">
-            <Field label="Item name" required value={form.name} onChange={(v) => setForm({ ...form, name: v })} placeholder="e.g. Massage oil" />
+            <Field label="Product name" required value={form.name} onChange={(v) => setForm({ ...form, name: v })} placeholder="e.g. Massage Oil 1 Gal" />
             <div className="form-grid two">
-              <Field label="Category" value={form.category} onChange={(v) => setForm({ ...form, category: v })} placeholder="e.g. Supplies" />
-              <Field label="SKU / code" value={form.sku} onChange={(v) => setForm({ ...form, sku: v })} placeholder="Optional" />
-              <Field label="Unit" value={form.unit} onChange={(v) => setForm({ ...form, unit: v })} placeholder="pcs, bottles, packs" />
-              <Field label="Minimum quantity" type="number" value={form.minimum_quantity} onChange={(v) => setForm({ ...form, minimum_quantity: v })} />
+              <Field label="SKU / ID" value={form.sku} onChange={(v) => setForm({ ...form, sku: v })} placeholder="e.g. SPA-082" />
+              <Field label="Category" value={form.category} onChange={(v) => setForm({ ...form, category: v })} placeholder="e.g. Massage, Facial, Nails" />
+              <Field label="Unit" value={form.unit} onChange={(v) => setForm({ ...form, unit: v })} placeholder="pcs, gallons, bottle, pack" />
+              <Field label="Minimum level" type="number" value={form.minimum_quantity} onChange={(v) => setForm({ ...form, minimum_quantity: v })} />
+              <Field
+                label="Status alert"
+                type="select"
+                value={form.status_alert}
+                onChange={(v) => setForm({ ...form, status_alert: v })}
+                options={[
+                  { value: 'SAFE', label: 'SAFE' },
+                  { value: 'ORDERED', label: 'ORDERED' },
+                  { value: 'LOW STOCK', label: 'LOW STOCK' }
+                ]}
+              />
+              <Field label="Unit price (PHP)" type="number" value={form.unit_price} onChange={(v) => setForm({ ...form, unit_price: v })} />
             </div>
             {!editing && (
-              <Field label="Opening quantity" type="number" value={form.quantity} onChange={(v) => setForm({ ...form, quantity: v })} hint="Initial quantity will be logged as stock-in." />
+              <Field label="Opening stock quantity" type="number" value={form.quantity} onChange={(v) => setForm({ ...form, quantity: v })} hint="Initial quantity will be logged as stock-in." />
             )}
+            <div className="form-grid two">
+              <Field label="Delivery date (optional)" value={form.delivery_date} onChange={(v) => setForm({ ...form, delivery_date: v })} placeholder="Leave blank if not needed" />
+              <Field label="Encoded by (optional)" value={form.encoded_by} onChange={(v) => setForm({ ...form, encoded_by: v })} placeholder="Staff name" />
+            </div>
             <div className="modal-actions">
               <button type="button" className="secondary-button" onClick={() => setShowItem(false)}>Cancel</button>
               <button className="primary-button" disabled={saving}>{saving ? 'Saving...' : editing ? 'Save changes' : 'Add item'}</button>
@@ -210,7 +364,7 @@ export function InventoryPage({ user, refreshKey, onChanged, notify }) {
               <table>
                 <thead>
                   <tr>
-                    <th>DATE</th>
+                    <th>TIMESTAMP</th>
                     <th>MOVEMENT</th>
                     <th>QUANTITY</th>
                     <th>NOTE</th>

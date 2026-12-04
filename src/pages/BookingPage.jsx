@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { 
-  ArrowRight, Clock3, ShieldCheck, Check, AlertCircle, Sparkles, 
-  Phone, MapPin, Calendar, Heart, Award, Star, Scissors, 
-  ChevronRight, Compass, MessageCircle, ExternalLink, Leaf
+import {
+  ArrowRight, Clock3, ShieldCheck, Check, AlertCircle, Sparkles,
+  Phone, MapPin, Calendar, Heart, Award, Star, Scissors,
+  ChevronRight, Compass, MessageCircle, ExternalLink, Navigation, Users, Gem
 } from 'lucide-react';
 import { Field, MapPinIcon, useApiData } from '../components/Common';
 import { api, money, todayString } from '../api';
@@ -169,9 +169,10 @@ export function BookingPage({ notify }) {
     <div className="sparaya-booking-page" style={{ minHeight: '100vh', background: 'var(--bg-body, #f8faf8)', color: 'var(--text-primary, #183324)' }}>
       
       {/* 1. TOP ANNOUNCEMENT BANNER */}
-      <div className="sparaya-top-banner" style={{ background: 'linear-gradient(90deg, #1b3d2b 0%, #2f6b4e 100%)', color: '#e8f5ec', padding: '10px 14px', fontSize: '0.84rem', textAlign: 'center', fontWeight: 600, letterSpacing: '0.02em', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', flexWrap: 'wrap' }}>
-        <span>🌿 <strong>EARLY BIRD PROMO:</strong> Signature Tranquility Massage from ₱149 (8–10 AM)</span>
-        <button type="button" onClick={(e) => scrollToSection(e, 'services-menu')} style={{ background: 'transparent', border: 'none', color: '#fde047', textDecoration: 'underline', fontWeight: 700, cursor: 'pointer', fontSize: '0.84rem', padding: 0 }}>View Promos ➔</button>
+      <div className="sparaya-top-banner" style={{ background: 'linear-gradient(90deg, #123225 0%, #234d38 50%, #123225 100%)', borderBottom: '1px solid rgba(194, 157, 89, 0.35)', color: '#f2f7f4', padding: '10px 14px', fontSize: '0.84rem', textAlign: 'center', fontWeight: 600, letterSpacing: '0.02em', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', flexWrap: 'wrap' }}>
+        <Sparkles size={14} color="#e2c286" style={{ flexShrink: 0 }} />
+        <span><strong>EARLY BIRD PROMO:</strong> Signature Tranquility Massage from ₱149 (8:00 AM – 10:00 AM)</span>
+        <button type="button" onClick={(e) => scrollToSection(e, 'services-menu')} style={{ background: 'transparent', border: 'none', color: '#e2c286', textDecoration: 'underline', fontWeight: 800, cursor: 'pointer', fontSize: '0.84rem', padding: 0 }}>View Promos ➔</button>
       </div>
 
       {/* 2. NAVIGATION BAR */}
@@ -180,7 +181,7 @@ export function BookingPage({ notify }) {
           
           {/* Logo & Brand Identity */}
           <div className="sparaya-nav-brand" style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', minWidth: 0 }} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-            <div className="sparaya-nav-logo" style={{ width: '44px', height: '44px', flexShrink: 0, borderRadius: '50%', background: '#132e22', border: '1.5px solid #86efac', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', boxShadow: '0 4px 12px rgba(35,77,56,0.25)' }}>
+            <div className="sparaya-nav-logo" style={{ width: '44px', height: '44px', flexShrink: 0, borderRadius: '50%', background: '#132e22', border: '1.5px solid #c29d59', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', boxShadow: '0 4px 12px rgba(35,77,56,0.25)' }}>
               <img src="/sparaya-logo.jpg" alt="SPARAYA" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             </div>
             <div style={{ minWidth: 0 }}>
@@ -234,6 +235,24 @@ export function BookingPage({ notify }) {
               </button>
               <button
                 type="button"
+                onClick={(e) => scrollToSection(e, 'about-sparaya')}
+                className="nav-menu-link"
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: 'var(--text-secondary, #3b5747)',
+                  fontWeight: 700,
+                  fontSize: '0.94rem',
+                  padding: '8px 14px',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s ease'
+                }}
+              >
+                About
+              </button>
+              <button
+                type="button"
                 onClick={(e) => scrollToSection(e, 'branch-location')}
                 className="nav-menu-link"
                 style={{
@@ -258,7 +277,7 @@ export function BookingPage({ notify }) {
               style={{
                 background: 'linear-gradient(135deg, #234d38 0%, #2f6b4e 100%)',
                 color: '#ffffff',
-                border: 'none',
+                border: '1px solid rgba(194, 157, 89, 0.45)',
                 padding: '9px 18px',
                 borderRadius: '12px',
                 fontWeight: 800,
@@ -282,6 +301,7 @@ export function BookingPage({ notify }) {
         <div className="sparaya-mobile-subnav">
           <button type="button" onClick={(e) => scrollToSection(e, 'services-menu')}>Treatments</button>
           <button type="button" onClick={(e) => scrollToSection(e, 'how-it-works')}>How It Works</button>
+          <button type="button" onClick={(e) => scrollToSection(e, 'about-sparaya')}>About</button>
           <button type="button" onClick={(e) => scrollToSection(e, 'branch-location')}>Location</button>
         </div>
       </nav>
@@ -292,8 +312,8 @@ export function BookingPage({ notify }) {
           
           {/* Left Column: Copy & Value Proposition */}
           <div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'var(--chip-bg, #eaf3ed)', color: 'var(--brand-primary, #234d38)', border: '1px solid var(--chip-border, #c4ded0)', borderRadius: '30px', padding: '6px 14px', fontSize: '0.82rem', fontWeight: 800, marginBottom: '18px' }}>
-              <Sparkles size={15} color="#234d38" />
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(194, 157, 89, 0.14)', color: 'var(--brand-primary, #234d38)', border: '1px solid rgba(194, 157, 89, 0.45)', borderRadius: '30px', padding: '6px 16px', fontSize: '0.8rem', fontWeight: 800, letterSpacing: '0.06em', marginBottom: '18px' }}>
+              <Gem size={14} color="#c29d59" />
               <span>PREMIUM SAN JOSE DEL MONTE SANCTUARY</span>
             </div>
             
@@ -379,8 +399,9 @@ export function BookingPage({ notify }) {
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(19,48,34,0.92) 0%, rgba(19,48,34,0.2) 60%, transparent 100%)' }} />
               
               {/* Floating Promo Tag */}
-              <div style={{ position: 'absolute', top: '20px', left: '20px', background: 'rgba(255,255,255,0.95)', backdropFilter: 'blur(8px)', padding: '8px 16px', borderRadius: '20px', fontWeight: 800, fontSize: '0.86rem', color: '#1b3d2b', boxShadow: '0 4px 15px rgba(0,0,0,0.1)' }}>
-                🌿 SPARAYA Signature Experience
+              <div style={{ position: 'absolute', top: '20px', left: '20px', background: 'rgba(19, 46, 34, 0.92)', border: '1px solid rgba(194, 157, 89, 0.65)', backdropFilter: 'blur(8px)', padding: '8px 16px', borderRadius: '20px', fontWeight: 800, fontSize: '0.84rem', color: '#f5e1b8', boxShadow: '0 4px 15px rgba(0,0,0,0.2)', display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
+                <Sparkles size={14} color="#e2c286" />
+                <span>SPARAYA Signature Experience</span>
               </div>
 
               {/* Bottom Card Copy */}
@@ -793,7 +814,7 @@ export function BookingPage({ notify }) {
                     required
                     value={form.start_time}
                     onChange={(v) => update('start_time', v)}
-                    hint="Operating Hours: 8:00 AM – 11:00 PM"
+                    hint="Operating Hours: 8:00 AM – 12:00 MN"
                   />
                 </div>
 
@@ -858,10 +879,257 @@ export function BookingPage({ notify }) {
         </div>
       </section>
 
-      {/* 7. BRANCH LOCATION & INTERACTIVE GOOGLE MAPS CARD */}
+      {/* 7. ABOUT SPARAYA WELLNESS AND BEAUTY CENTER */}
+      <section id="about-sparaya" style={{ padding: '72px 20px', background: 'var(--bg-body, #f8faf8)', borderTop: '1px solid var(--border-color, #d8e5db)' }}>
+        <div style={{ maxWidth: '1240px', margin: '0 auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: '44px' }}>
+            <span style={{ fontSize: '0.82rem', fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#c29d59', display: 'block', marginBottom: '8px' }}>
+              OUR STORY &amp; PURPOSE
+            </span>
+            <h2 style={{ fontFamily: 'Georgia, serif', fontSize: '2.3rem', fontWeight: 800, margin: '0 0 12px', color: 'var(--brand-primary, #234d38)' }}>
+              A Touch of SPAraya, A Touch of Care
+            </h2>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', margin: '12px 0 14px' }}>
+              <span style={{ width: '50px', height: '1px', background: 'linear-gradient(90deg, transparent, #c29d59)' }} />
+              <span style={{ width: '7px', height: '7px', transform: 'rotate(45deg)', background: '#c29d59', display: 'inline-block' }} />
+              <span style={{ width: '50px', height: '1px', background: 'linear-gradient(90deg, #c29d59, transparent)' }} />
+            </div>
+            <p style={{ color: 'var(--text-secondary, #3b5747)', fontSize: '1.02rem', maxWidth: '680px', margin: '0 auto', lineHeight: 1.65 }}>
+              Beauty. Wellness. Relaxation. Where beauty meets relaxation, and every touch comes with care.
+            </p>
+          </div>
+
+          {/* History & Founder Banner */}
+          <div style={{
+            background: 'linear-gradient(135deg, #123225 0%, #1d4433 100%)',
+            borderRadius: '24px',
+            padding: 'clamp(24px, 4vw, 42px)',
+            border: '1.5px solid rgba(194, 157, 89, 0.45)',
+            color: '#f2f7f4',
+            marginBottom: '32px',
+            boxShadow: '0 18px 40px rgba(18, 50, 37, 0.18)',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
+            gap: '28px',
+            alignItems: 'center'
+          }}>
+            <div>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '5px 14px', borderRadius: '20px', background: 'rgba(194, 157, 89, 0.16)', border: '1px solid rgba(194, 157, 89, 0.45)', color: '#e2c286', fontSize: '0.76rem', fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: '14px' }}>
+                <Award size={14} color="#e2c286" />
+                <span>OUR HERITAGE</span>
+              </div>
+              <h3 style={{ fontFamily: 'Georgia, serif', fontSize: '1.75rem', fontWeight: 800, margin: '0 0 14px', color: '#ffffff', lineHeight: 1.25 }}>
+                From SPAraiso to <span style={{ color: '#e2c286', fontStyle: 'italic' }}>SPAraya</span>
+              </h3>
+              <p style={{ fontSize: '0.96rem', lineHeight: 1.7, color: '#d5e5dc', margin: '0 0 14px' }}>
+                The business originally began as <strong>SPAraiso</strong>, our founder’s first massage spa and wellness center offering holistic massage, wellness, and salon services to provide clients with a complete beauty and relaxation experience.
+              </p>
+              <p style={{ fontSize: '0.96rem', lineHeight: 1.7, color: '#d5e5dc', margin: 0 }}>
+                To evolve with modern wellness trends and elevated client care, the establishment underwent a full transformation and rebrand into <strong>SPAraya Wellness and Beauty Center</strong> — a serene, refined, and aesthetic-inspired sanctuary.
+              </p>
+            </div>
+
+            <div style={{
+              background: 'rgba(13, 29, 21, 0.55)',
+              borderRadius: '20px',
+              padding: '26px',
+              border: '1px solid rgba(194, 157, 89, 0.35)'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '18px' }}>
+                <div style={{ width: '62px', height: '62px', borderRadius: '50%', overflow: 'hidden', border: '2px solid #c29d59', flexShrink: 0 }}>
+                  <img src="/sparaya-logo.jpg" alt="SPAraya" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                </div>
+                <div>
+                  <span style={{ fontSize: '0.74rem', color: '#e2c286', fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', display: 'block' }}>
+                    FOUNDER &amp; OWNER
+                  </span>
+                  <strong style={{ fontFamily: 'Georgia, serif', fontSize: '1.22rem', color: '#ffffff', display: 'block', marginTop: '2px' }}>
+                    Katrina May Bardos Llanera
+                  </strong>
+                </div>
+              </div>
+              <div style={{ height: '1px', background: 'linear-gradient(90deg, rgba(194, 157, 89, 0.4), transparent)', marginBottom: '16px' }} />
+              <p style={{ fontSize: '0.9rem', color: '#c8ded1', lineHeight: 1.6, margin: 0, fontStyle: 'italic' }}>
+                “SPAraya – A Touch of Beauty, A Touch of Wellness, A Touch of Care.”
+              </p>
+            </div>
+          </div>
+
+          {/* Vision & Mission Two-Column Grid */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '24px', marginBottom: '32px' }}>
+            <div style={{
+              background: 'var(--bg-card, #ffffff)',
+              borderRadius: '22px',
+              padding: '30px 28px',
+              border: '1.5px solid var(--border-color, #d8e5db)',
+              borderTop: '3px solid #c29d59',
+              boxShadow: '0 8px 26px rgba(35, 77, 56, 0.05)'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
+                <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(194, 157, 89, 0.16)', color: '#c29d59', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Star size={19} />
+                </div>
+                <h3 style={{ fontFamily: 'Georgia, serif', fontSize: '1.35rem', fontWeight: 800, margin: 0, color: 'var(--brand-primary, #234d38)' }}>
+                  Our Vision
+                </h3>
+              </div>
+              <p style={{ fontSize: '0.96rem', lineHeight: 1.7, color: 'var(--text-secondary, #3b5747)', margin: 0 }}>
+                To become a trusted and leading wellness and beauty center recognized for providing exceptional beauty, relaxation, and wellness services. We envision a community where everyone feels beautiful, confident, refreshed, and valued through quality care, professional service, and a relaxing experience.
+              </p>
+            </div>
+
+            <div style={{
+              background: 'var(--bg-card, #ffffff)',
+              borderRadius: '22px',
+              padding: '30px 28px',
+              border: '1.5px solid var(--border-color, #d8e5db)',
+              borderTop: '3px solid #2f6b4e',
+              boxShadow: '0 8px 26px rgba(35, 77, 56, 0.05)'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
+                <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'var(--chip-bg, #eaf3ed)', color: 'var(--brand-secondary, #2f6b4e)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Heart size={19} />
+                </div>
+                <h3 style={{ fontFamily: 'Georgia, serif', fontSize: '1.35rem', fontWeight: 800, margin: 0, color: 'var(--brand-primary, #234d38)' }}>
+                  Our Mission
+                </h3>
+              </div>
+              <p style={{ fontSize: '0.94rem', lineHeight: 1.65, color: 'var(--text-secondary, #3b5747)', margin: '0 0 14px' }}>
+                To provide high-quality, affordable, and personalized wellness and beauty services that promote relaxation, confidence, and overall well-being through five core commitments:
+              </p>
+              <div style={{ display: 'grid', gap: '8px', fontSize: '0.88rem', color: 'var(--text-secondary, #3b5747)' }}>
+                <div><strong style={{ color: 'var(--brand-primary, #234d38)' }}>1. Quality Service:</strong> Treatments delivered with professionalism and detail.</div>
+                <div><strong style={{ color: 'var(--brand-primary, #234d38)' }}>2. Customer Satisfaction:</strong> Making every guest feel welcomed and valued.</div>
+                <div><strong style={{ color: 'var(--brand-primary, #234d38)' }}>3. Beauty &amp; Wellness:</strong> Helping clients look their best and feel confident.</div>
+                <div><strong style={{ color: 'var(--brand-primary, #234d38)' }}>4. Professional Excellence:</strong> Continuously elevating skills and facilities.</div>
+                <div><strong style={{ color: 'var(--brand-primary, #234d38)' }}>5. Trust &amp; Relationships:</strong> A warm, clean, safe sanctuary for all.</div>
+              </div>
+            </div>
+          </div>
+
+          {/* S-P-A-R-A-Y-A Core Values */}
+          <div style={{
+            background: 'var(--bg-card, #ffffff)',
+            borderRadius: '22px',
+            padding: 'clamp(22px, 3vw, 32px)',
+            border: '1.5px solid var(--border-color, #d8e5db)',
+            marginBottom: '32px'
+          }}>
+            <div style={{ textAlign: 'center', marginBottom: '22px' }}>
+              <span style={{ fontSize: '0.78rem', fontWeight: 800, letterSpacing: '0.14em', color: '#c29d59', textTransform: 'uppercase' }}>
+                OUR PILLARS
+              </span>
+              <h3 style={{ fontFamily: 'Georgia, serif', fontSize: '1.5rem', fontWeight: 800, margin: '4px 0 0', color: 'var(--brand-primary, #234d38)' }}>
+                The S-P-A-R-A-Y-A Core Values
+              </h3>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 155px), 1fr))', gap: '12px' }}>
+              {[
+                ['S', 'Service Excellence', 'Giving our best in everything we do.'],
+                ['P', 'Professionalism', 'Integrity, respect, and responsibility.'],
+                ['A', 'Affordability', 'Quality beauty and wellness made accessible.'],
+                ['R', 'Respect', 'Treating every guest and staff with kindness.'],
+                ['A', 'Accountability', 'Responsibility for actions and care.'],
+                ['Y', 'Your Satisfaction', 'Our clients’ happiness is our priority.'],
+                ['A', 'Appreciation', 'Grateful for everyone who chooses SPAraya.']
+              ].map(([letter, title, desc], idx) => (
+                <div key={idx} style={{
+                  background: 'var(--bg-card-alt, #f1f6f2)',
+                  border: '1px solid var(--border-color, #d8e5db)',
+                  borderRadius: '16px',
+                  padding: '16px 14px',
+                  textAlign: 'center'
+                }}>
+                  <div style={{
+                    width: '36px',
+                    height: '36px',
+                    borderRadius: '50%',
+                    background: 'linear-gradient(135deg, #234d38 0%, #2f6b4e 100%)',
+                    border: '1.5px solid #c29d59',
+                    color: '#e2c286',
+                    fontFamily: 'Georgia, serif',
+                    fontWeight: 800,
+                    fontSize: '1.05rem',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    marginBottom: '8px'
+                  }}>
+                    {letter}
+                  </div>
+                  <strong style={{ display: 'block', fontSize: '0.88rem', color: 'var(--brand-primary, #234d38)', marginBottom: '4px' }}>
+                    {title}
+                  </strong>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary, #3b5747)', lineHeight: 1.4, display: 'block' }}>
+                    {desc}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Care Team & Specialists Roster */}
+          <div style={{
+            background: 'var(--bg-card, #ffffff)',
+            borderRadius: '22px',
+            padding: 'clamp(22px, 3vw, 32px)',
+            border: '1.5px solid var(--border-color, #d8e5db)'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '20px' }}>
+              <div>
+                <span style={{ fontSize: '0.78rem', fontWeight: 800, letterSpacing: '0.12em', color: '#c29d59', textTransform: 'uppercase' }}>
+                  CERTIFIED CARE TEAM
+                </span>
+                <h3 style={{ fontFamily: 'Georgia, serif', fontSize: '1.45rem', fontWeight: 800, margin: '4px 0 0', color: 'var(--brand-primary, #234d38)' }}>
+                  Meet Our Wellness &amp; Beauty Specialists
+                </h3>
+              </div>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', fontWeight: 700, color: 'var(--brand-secondary, #2f6b4e)', background: 'var(--chip-bg, #eaf3ed)', padding: '6px 14px', borderRadius: '20px' }}>
+                <Users size={15} />
+                <span>Dedicated Daily Shifts (8:00 AM – 12:00 MN)</span>
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: '12px' }}>
+              {[
+                ['MISS JANE', 'Head Therapist', '4:00 PM – 12:00 MN'],
+                ['MISS RR', 'Therapist', '8:00 AM – 5:00 PM'],
+                ['MISS KIT', 'Therapist', '8:00 AM – 5:00 PM'],
+                ['MISS SANVIRA', 'Therapist', '8:00 AM – 5:00 PM'],
+                ['MISS MELY', 'Therapist', '8:00 AM – 5:00 PM'],
+                ['MISS MARY', 'Therapist', '4:00 PM – 12:00 MN'],
+                ['SIR ALBERT', 'Therapist', '4:00 PM – 12:00 MN'],
+                ['MISS IRENE', 'Head Nail Tech', '11:00 AM – 8:00 PM'],
+                ['MISS GWEN', 'Therapist / Nail Tech', '11:00 AM – 8:00 PM'],
+                ['SIR DONG', 'Hair Stylist', '8:00 AM – 5:00 PM']
+              ].map(([name, role, shift]) => (
+                <div key={name} style={{
+                  background: 'var(--bg-card-alt, #f1f6f2)',
+                  border: '1px solid var(--border-color, #d8e5db)',
+                  borderRadius: '14px',
+                  padding: '14px 16px'
+                }}>
+                  <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#c29d59', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '2px' }}>
+                    {role}
+                  </div>
+                  <strong style={{ fontSize: '1rem', color: 'var(--brand-primary, #234d38)', display: 'block', marginBottom: '4px' }}>
+                    {name}
+                  </strong>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.78rem', color: 'var(--text-secondary, #3b5747)', fontWeight: 600 }}>
+                    <Clock3 size={12} color="#2f6b4e" />
+                    <span>{shift}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. BRANCH LOCATION & INTERACTIVE GOOGLE MAPS CARD */}
       <section id="branch-location" style={{ padding: '60px 20px', maxWidth: '1240px', margin: '0 auto' }}>
         <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-          <span style={{ fontSize: '0.85rem', fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--brand-secondary, #2f6b4e)' }}>
+          <span style={{ fontSize: '0.85rem', fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#c29d59' }}>
             VISIT OUR SANCTUARY
           </span>
           <h2 style={{ fontFamily: 'Georgia, serif', fontSize: '2.2rem', fontWeight: 800, margin: '6px 0 10px', color: 'var(--brand-primary, #234d38)' }}>
@@ -892,7 +1160,7 @@ export function BookingPage({ notify }) {
           }}>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                <span style={{ fontSize: '1.3rem' }}>📍</span>
+                <MapPin size={19} color="#c29d59" />
                 <strong style={{ fontSize: '1.1rem', color: 'var(--brand-primary, #234d38)' }}>
                   SPARAYA Wellness and Beauty Center
                 </strong>
@@ -917,11 +1185,11 @@ export function BookingPage({ notify }) {
                   textDecoration: 'none',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '6px',
+                  gap: '7px',
                   boxShadow: '0 4px 12px rgba(35,77,56,0.25)'
                 }}
               >
-                🚗 Get Directions ↗
+                <Navigation size={15} color="#e2c286" /> Get Directions ↗
               </a>
               <a
                 href="tel:09324324742"
@@ -936,10 +1204,10 @@ export function BookingPage({ notify }) {
                   textDecoration: 'none',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '6px'
+                  gap: '7px'
                 }}
               >
-                📞 Call 0932 432 4742
+                <Phone size={15} color="#c29d59" /> Call 0932 432 4742
               </a>
             </div>
           </div>
@@ -960,7 +1228,7 @@ export function BookingPage({ notify }) {
           {/* Branch Details Footer Bar */}
           <div style={{ padding: '16px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', fontSize: '0.86rem' }}>
             <div>
-              <strong>Opening Hours:</strong> 8:00 AM – 11:00 PM Daily (Early Bird Promos until 3:00 PM)
+              <strong>Opening Hours:</strong> 8:00 AM – 12:00 MN Daily (Early Bird Promos until 3:00 PM)
             </div>
             <div style={{ display: 'flex', gap: '18px', alignItems: 'center', flexWrap: 'wrap' }}>
               <a
@@ -986,13 +1254,13 @@ export function BookingPage({ notify }) {
         </div>
       </section>
 
-      {/* 8. FOOTER */}
-      <footer style={{ background: '#132e22', color: '#c8ded1', padding: '50px 20px 30px', borderTop: '1px solid #1e4533' }}>
+      {/* 9. FOOTER */}
+      <footer style={{ background: '#132e22', color: '#c8ded1', padding: '50px 20px 30px', borderTop: '2px solid rgba(194, 157, 89, 0.35)' }}>
         <div style={{ maxWidth: '1240px', margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '35px', marginBottom: '40px' }}>
           
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
-              <div style={{ width: '44px', height: '44px', borderRadius: '50%', background: '#123225', border: '1.5px solid #86efac', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+              <div style={{ width: '44px', height: '44px', borderRadius: '50%', background: '#123225', border: '1.5px solid #c29d59', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
                 <img src="/sparaya-logo.jpg" alt="SPARAYA" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
               </div>
               <span style={{ fontFamily: 'Georgia, serif', fontSize: '1.4rem', fontWeight: 800, color: '#ffffff', letterSpacing: '0.04em' }}>
@@ -1005,15 +1273,18 @@ export function BookingPage({ notify }) {
           </div>
 
           <div>
-            <h4 style={{ color: '#ffffff', fontSize: '1rem', fontWeight: 800, margin: '0 0 14px' }}>Contact &amp; Visit</h4>
-            <p style={{ fontSize: '0.88rem', lineHeight: 1.6, margin: '0 0 6px' }}>
-              📍 2nd Floor Brigino General Hospital Building, in front of SM City San Jose, SJDM Bulacan
+            <h4 style={{ color: '#e2c286', fontSize: '1rem', fontWeight: 800, margin: '0 0 14px' }}>Contact &amp; Visit</h4>
+            <p style={{ fontSize: '0.88rem', lineHeight: 1.6, margin: '0 0 8px', display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+              <MapPin size={15} color="#e2c286" style={{ flexShrink: 0, marginTop: '3px' }} />
+              <span>2nd Floor Brigino General Hospital Building, in front of SM City San Jose, SJDM Bulacan</span>
             </p>
-            <p style={{ fontSize: '0.88rem', margin: '0 0 6px' }}>
-              📞 Hotline: <a href="tel:09324324742" style={{ color: '#86efac', textDecoration: 'none', fontWeight: 700 }}>0932 432 4742</a>
+            <p style={{ fontSize: '0.88rem', margin: '0 0 8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Phone size={15} color="#e2c286" style={{ flexShrink: 0 }} />
+              <span>Hotline: <a href="tel:09324324742" style={{ color: '#86efac', textDecoration: 'none', fontWeight: 700 }}>0932 432 4742</a></span>
             </p>
-            <p style={{ fontSize: '0.88rem', margin: '0 0 12px' }}>
-              ⏰ Daily Sessions: 8:00 AM – 11:00 PM
+            <p style={{ fontSize: '0.88rem', margin: '0 0 12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Clock3 size={15} color="#e2c286" style={{ flexShrink: 0 }} />
+              <span>Daily Sessions: 8:00 AM – 12:00 MN</span>
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.86rem' }}>
               <a

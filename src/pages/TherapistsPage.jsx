@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { UserRound, UserRoundPlus, Pencil, ChevronRight, Stethoscope, UserX, UserCheck } from 'lucide-react';
+import { UserRound, UserRoundPlus, Pencil, ChevronRight, Stethoscope, UserX, UserCheck, Clock3 } from 'lucide-react';
 import { PageHeading, EmptyState, LoadingLine, InlineError, Modal, Field, useApiData } from '../components/Common';
 import { api } from '../api';
 
@@ -7,7 +7,7 @@ export function TherapistsPage({ user, refreshKey, onChanged, notify }) {
   const { data, loading, error } = useApiData('/api/therapists', refreshKey);
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [form, setForm] = useState({ name: '', phone: '', gender: 'female' });
+  const [form, setForm] = useState({ name: '', role: 'Therapist', shift_schedule: '8:00 AM - 5:00 PM', phone: '', gender: 'female' });
   const [saving, setSaving] = useState(false);
   const [togglingAttendance, setTogglingAttendance] = useState(null);
 
@@ -17,7 +17,17 @@ export function TherapistsPage({ user, refreshKey, onChanged, notify }) {
 
   const open = (t = null) => {
     setEditing(t);
-    setForm(t ? { name: t.name, phone: t.phone || '', gender: t.gender || 'female' } : { name: '', phone: '', gender: 'female' });
+    setForm(
+      t
+        ? {
+            name: t.name,
+            role: t.role || 'Therapist',
+            shift_schedule: t.shift_schedule || '',
+            phone: t.phone || '',
+            gender: t.gender || 'female'
+          }
+        : { name: '', role: 'Therapist', shift_schedule: '8:00 AM - 5:00 PM', phone: '', gender: 'female' }
+    );
     setShowModal(true);
   };
 
@@ -32,9 +42,14 @@ export function TherapistsPage({ user, refreshKey, onChanged, notify }) {
     try {
       await api(editing ? `/api/therapists/${editing.id}` : '/api/therapists', {
         method: editing ? 'PUT' : 'POST',
-        body: JSON.stringify({ ...form, phone: cleanPhone, active: editing ? editing.active : true, is_absent: editing ? editing.is_absent : 0 })
+        body: JSON.stringify({
+          ...form,
+          phone: cleanPhone,
+          active: editing ? editing.active : true,
+          is_absent: editing ? editing.is_absent : 0
+        })
       });
-      notify(editing ? 'Therapist profile updated.' : 'Therapist added.');
+      notify(editing ? 'Staff profile updated.' : 'Staff member added.');
       setShowModal(false);
       onChanged();
     } catch (err) {
@@ -64,67 +79,107 @@ export function TherapistsPage({ user, refreshKey, onChanged, notify }) {
     try {
       await api(`/api/therapists/${t.id}`, {
         method: 'PUT',
-        body: JSON.stringify({ name: t.name, phone: t.phone, gender: t.gender, active: !t.active, is_absent: t.is_absent })
+        body: JSON.stringify({
+          name: t.name,
+          role: t.role || 'Therapist',
+          shift_schedule: t.shift_schedule || '',
+          phone: t.phone,
+          gender: t.gender,
+          active: !t.active,
+          is_absent: t.is_absent
+        })
       });
-      notify(`Therapist ${t.active ? 'deactivated' : 'activated'}.`);
+      notify(`Staff member ${t.active ? 'deactivated' : 'activated'}.`);
       onChanged();
     } catch (err) {
       notify(err.message, 'error');
     }
   };
 
-  const femaleTherapists = therapists.filter((t) => t.gender === 'female' || !t.gender);
-  const maleTherapists = therapists.filter((t) => t.gender === 'male');
-
   const renderTherapistCard = (t, i) => (
-    <div className={`therapist-card ${!t.active ? 'inactive-card' : ''} ${t.is_absent ? 'absent-therapist-card' : ''}`} key={t.id} style={{
-      border: t.is_absent ? '1.5px solid #e53935' : (t.gender === 'male' ? '1.5px solid rgba(27, 94, 140, 0.25)' : '1.5px solid rgba(47, 107, 78, 0.3)'),
-      position: 'relative',
-      background: t.is_absent ? 'rgba(229, 57, 53, 0.03)' : 'var(--bg-card, #ffffff)'
-    }}>
+    <div
+      className={`therapist-card ${!t.active ? 'inactive-card' : ''} ${t.is_absent ? 'absent-therapist-card' : ''}`}
+      key={t.id}
+      style={{
+        border: t.is_absent ? '1.5px solid #c29d59' : '1.5px solid var(--border-color, #d8e5db)',
+        position: 'relative',
+        background: 'var(--bg-card, #ffffff)'
+      }}
+    >
       <div className="therapist-card-top">
-        <div className={`therapist-avatar avatar-tone-${i % 5}`} style={{
-          background: t.gender === 'male' ? 'rgba(27, 94, 140, 0.12)' : 'rgba(47, 107, 78, 0.14)',
-          color: t.gender === 'male' ? '#1b5e8c' : '#2f6b4e'
-        }}>
+        <div
+          className={`therapist-avatar avatar-tone-${i % 5}`}
+          style={{
+            background: 'rgba(47, 107, 78, 0.14)',
+            color: 'var(--brand-primary, #234d38)'
+          }}
+        >
           <UserRound size={24} />
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
           {Boolean(t.is_absent) ? (
-            <span style={{
-              background: '#e53935',
-              color: '#ffffff',
-              fontSize: '0.72rem',
-              fontWeight: 800,
-              padding: '3px 8px',
-              borderRadius: '6px',
-              letterSpacing: '0.04em'
-            }}>
+            <span
+              style={{
+                background: '#b45309',
+                color: '#ffffff',
+                fontSize: '0.72rem',
+                fontWeight: 800,
+                padding: '3px 8px',
+                borderRadius: '6px',
+                letterSpacing: '0.04em'
+              }}
+            >
               ABSENT
             </span>
           ) : (
-            <span style={{
-              background: '#2e7d32',
-              color: '#ffffff',
-              fontSize: '0.72rem',
-              fontWeight: 800,
-              padding: '3px 8px',
-              borderRadius: '6px',
-              letterSpacing: '0.04em'
-            }}>
+            <span
+              style={{
+                background: '#2e7d32',
+                color: '#ffffff',
+                fontSize: '0.72rem',
+                fontWeight: 800,
+                padding: '3px 8px',
+                borderRadius: '6px',
+                letterSpacing: '0.04em'
+              }}
+            >
               PRESENT
             </span>
           )}
         </div>
         {managers && (
-          <button className="icon-button therapist-more" onClick={() => open(t)} title="Edit therapist">
+          <button className="icon-button therapist-more" onClick={() => open(t)} title="Edit profile">
             <Pencil size={15} />
           </button>
         )}
       </div>
-      <h3 style={{ fontSize: '1.15rem', fontWeight: 800, marginTop: '8px', marginBottom: '2px' }}>{t.name}</h3>
+
+      <div style={{ marginTop: '10px', marginBottom: '4px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+        <h3 style={{ fontSize: '1.12rem', fontWeight: 800, margin: 0 }}>{t.name}</h3>
+        <span
+          style={{
+            fontSize: '0.72rem',
+            fontWeight: 800,
+            padding: '3px 9px',
+            borderRadius: '14px',
+            background: 'rgba(194, 157, 89, 0.16)',
+            color: '#9c732b',
+            border: '1px solid rgba(194, 157, 89, 0.35)',
+            textTransform: 'uppercase',
+            letterSpacing: '0.04em'
+          }}
+        >
+          {t.role || 'Therapist'}
+        </span>
+      </div>
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.84rem', color: 'var(--brand-secondary, #2f6b4e)', fontWeight: 700, marginBottom: '4px' }}>
+        <Clock3 size={14} />
+        <span>{t.shift_schedule || 'Flexible Shift'}</span>
+      </div>
+
       <p style={{ fontSize: '0.82rem', color: 'var(--text-muted, #5e7a6a)', marginBottom: '12px' }}>
-        {t.phone || 'No phone number'}
+        {t.phone || 'Branch roster'}
       </p>
 
       {/* QUICK ATTENDANCE BUTTON */}
@@ -138,9 +193,9 @@ export function TherapistsPage({ user, refreshKey, onChanged, notify }) {
               width: '100%',
               padding: '8px 10px',
               borderRadius: '8px',
-              border: t.is_absent ? '1.5px solid #2e7d32' : '1.5px solid #e53935',
-              background: t.is_absent ? '#e8f5e9' : '#ffebee',
-              color: t.is_absent ? '#1b5e20' : '#b71c1c',
+              border: t.is_absent ? '1.5px solid #2e7d32' : '1.5px solid #c29d59',
+              background: t.is_absent ? 'rgba(46, 125, 50, 0.12)' : 'rgba(194, 157, 89, 0.14)',
+              color: t.is_absent ? '#2e7d32' : '#9c732b',
               fontWeight: 700,
               fontSize: '0.82rem',
               cursor: 'pointer',
@@ -157,7 +212,7 @@ export function TherapistsPage({ user, refreshKey, onChanged, notify }) {
         </div>
       )}
 
-      <div className="therapist-card-bottom" style={{ borderTop: '1px solid var(--border-color, #eee)', paddingTop: '10px' }}>
+      <div className="therapist-card-bottom" style={{ borderTop: '1px solid var(--border-color, #d8e5db)', paddingTop: '10px' }}>
         <div>
           <strong>{t.active_appointments || 0}</strong>
           <span>Open appointments</span>
@@ -174,20 +229,20 @@ export function TherapistsPage({ user, refreshKey, onChanged, notify }) {
   return (
     <>
       <PageHeading
-        title="Therapist management"
-        description="Manage your SPARAYA therapist roster and live attendance (Mark ABSENT/PRESENT)."
+        title="Therapist & staff roster"
+        description="Manage your SPARAYA care team, shift schedules, and live attendance (ABSENT/PRESENT)."
         action={managers ? () => open() : null}
-        actionLabel="Add therapist"
+        actionLabel="Add staff member"
         actionIcon={UserRoundPlus}
       />
-      
+
       {loading ? (
         <LoadingLine />
       ) : therapists.length > 0 ? (
         <div style={{ marginBottom: '32px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
             <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--brand-primary, #234d38)', letterSpacing: '0.02em', margin: 0 }}>
-              Branch Therapists ({therapists.length})
+              SPARAYA Care Team ({therapists.length})
             </h2>
           </div>
           <div className="therapist-grid">
@@ -198,17 +253,39 @@ export function TherapistsPage({ user, refreshKey, onChanged, notify }) {
 
       {error && <InlineError message={error} />}
       {!loading && !therapists.length && (
-        <EmptyState icon={Stethoscope} title="No therapist profiles" description="Add the massage therapists assigned to this branch." />
+        <EmptyState icon={Stethoscope} title="No therapist profiles" description="Add the therapists and specialists assigned to this branch." />
       )}
 
       {showModal && (
-        <Modal title={editing ? 'Edit therapist' : 'Add therapist'} subtitle="Keep the therapist profile up to date." onClose={() => setShowModal(false)}>
+        <Modal title={editing ? 'Edit staff profile' : 'Add staff member'} subtitle="Update the specialist name, role, and shift schedule." onClose={() => setShowModal(false)}>
           <form onSubmit={save} className="modal-form">
-            <Field label="Therapist name" required value={form.name} onChange={(v) => setForm({ ...form, name: v })} placeholder="e.g. Therapist 1" />
+            <Field label="Name" required value={form.name} onChange={(v) => setForm({ ...form, name: v })} placeholder="e.g. MISS JANE" />
+            <div className="form-grid two">
+              <Field
+                label="Role"
+                type="select"
+                required
+                value={form.role}
+                onChange={(v) => setForm({ ...form, role: v })}
+                options={[
+                  { value: 'Head Therapist', label: 'Head Therapist' },
+                  { value: 'Therapist', label: 'Therapist' },
+                  { value: 'Therapist / Nail Tech', label: 'Therapist / Nail Tech' },
+                  { value: 'Head Nail Tech', label: 'Head Nail Tech' },
+                  { value: 'Hair Stylist', label: 'Hair Stylist' }
+                ]}
+              />
+              <Field
+                label="Shift schedule"
+                value={form.shift_schedule}
+                onChange={(v) => setForm({ ...form, shift_schedule: v })}
+                placeholder="e.g. 8:00 AM - 5:00 PM"
+              />
+            </div>
             <Field label="Contact number (11 digits)" value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} placeholder="09XXXXXXXXX" />
             <div className="modal-actions">
               <button type="button" className="secondary-button" onClick={() => setShowModal(false)}>Cancel</button>
-              <button className="primary-button" disabled={saving}>{saving ? 'Saving...' : editing ? 'Save changes' : 'Add therapist'}</button>
+              <button className="primary-button" disabled={saving}>{saving ? 'Saving...' : editing ? 'Save changes' : 'Add staff'}</button>
             </div>
           </form>
         </Modal>

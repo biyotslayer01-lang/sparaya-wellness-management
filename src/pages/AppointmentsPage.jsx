@@ -373,12 +373,16 @@ export function AppointmentsPage({ user, refreshKey, onChanged, notify }) {
                           <span style={{
                             fontSize: '0.72rem',
                             fontWeight: 800,
-                            padding: '2px 6px',
+                            padding: '3px 7px',
                             borderRadius: '4px',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
                             background: item.source === 'walk-in' ? 'rgba(194, 157, 89, 0.16)' : 'rgba(35, 77, 56, 0.14)',
                             color: item.source === 'walk-in' ? '#a67b2e' : '#234d38'
                           }}>
-                            {item.source === 'walk-in' ? '🚶 WALK-IN' : '📅 RESERVATION'}
+                            {item.source === 'walk-in' ? <Footprints size={11} /> : <CalendarDays size={11} />}
+                            {item.source === 'walk-in' ? 'WALK-IN' : 'RESERVATION'}
                           </span>
                         </div>
                         <div className="cell-primary">{item.customer_name}</div>

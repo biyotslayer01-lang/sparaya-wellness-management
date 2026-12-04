@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Leaf, Mail, LockKeyhole, Eye, EyeOff, CircleAlert, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Sparkles, Mail, LockKeyhole, Eye, EyeOff, CircleAlert, ArrowRight, MapPin, Phone } from 'lucide-react';
 import { ThemeToggle } from '../context/ThemeContext';
 
 export function LoginPage({ onLogin, notify }) {
@@ -42,8 +42,8 @@ export function LoginPage({ onLogin, notify }) {
           background: '#123225',
           borderRadius: '50%',
           padding: '0px',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.45), 0 0 36px rgba(134, 239, 172, 0.2)',
-          border: '3px solid rgba(134, 239, 172, 0.75)',
+          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.45), 0 0 36px rgba(194, 157, 89, 0.25)',
+          border: '2.5px solid #c29d59',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -65,12 +65,12 @@ export function LoginPage({ onLogin, notify }) {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '10px',
+            gap: '12px',
             marginBottom: '18px'
           }}>
-            <span style={{ width: '35px', height: '1px', background: 'linear-gradient(90deg, transparent, #86efac)' }} />
-            <span style={{ color: '#86efac', fontSize: '13px' }}>🌿</span>
-            <span style={{ width: '35px', height: '1px', background: 'linear-gradient(90deg, #86efac, transparent)' }} />
+            <span style={{ width: '42px', height: '1px', background: 'linear-gradient(90deg, transparent, #c29d59)' }} />
+            <span style={{ width: '7px', height: '7px', transform: 'rotate(45deg)', background: '#c29d59', display: 'inline-block' }} />
+            <span style={{ width: '42px', height: '1px', background: 'linear-gradient(90deg, #c29d59, transparent)' }} />
           </div>
 
           <h2 style={{
@@ -82,24 +82,24 @@ export function LoginPage({ onLogin, notify }) {
             margin: '0 0 14px',
             fontFamily: "'Playfair Display', Georgia, serif"
           }}>
-            “Your escape to <span style={{ color: '#86efac', fontStyle: 'italic' }}>tranquility</span> &amp; holistic care.”
+            “A Touch of <span style={{ color: '#e2c286', fontStyle: 'italic' }}>SPAraya</span>, A Touch of Care.”
           </h2>
 
           <div style={{
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
-            padding: '6px 16px',
+            padding: '6px 18px',
             borderRadius: '20px',
-            background: 'rgba(255, 255, 255, 0.08)',
-            border: '1px solid rgba(134, 239, 172, 0.3)',
+            background: 'rgba(194, 157, 89, 0.12)',
+            border: '1px solid rgba(194, 157, 89, 0.45)',
             marginBottom: '24px'
           }}>
             <span style={{
-              fontSize: '0.78rem',
+              fontSize: '0.76rem',
               letterSpacing: '0.18em',
               fontWeight: 800,
-              color: '#d1fae5',
+              color: '#f5e1b8',
               textTransform: 'uppercase'
             }}>
               SPARAYA MANAGEMENT PORTAL
@@ -107,19 +107,27 @@ export function LoginPage({ onLogin, notify }) {
           </div>
 
           {/* DELICATE DIVIDER LINE */}
-          <div style={{ width: '100%', height: '1px', background: 'linear-gradient(90deg, transparent, rgba(134, 239, 172, 0.4), transparent)', margin: '0 auto 18px' }} />
+          <div style={{ width: '100%', height: '1px', background: 'linear-gradient(90deg, transparent, rgba(194, 157, 89, 0.45), transparent)', margin: '0 auto 18px' }} />
 
-          <div style={{ fontSize: '0.82rem', letterSpacing: '0.08em', color: '#c8ded1', fontWeight: 600, textTransform: 'uppercase', lineHeight: 1.8 }}>
-            <div>📍 2nd Flr Brigino General Hospital Bldg, in front of SM San Jose, SJDM Bulacan</div>
+          <div style={{ fontSize: '0.82rem', letterSpacing: '0.07em', color: '#c8ded1', fontWeight: 600, textTransform: 'uppercase', lineHeight: 1.75 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+              <MapPin size={15} color="#e2c286" style={{ flexShrink: 0 }} />
+              <span>2nd Flr Brigino General Hospital Bldg, in front of SM San Jose, SJDM Bulacan</span>
+            </div>
             <div style={{
-              color: '#86efac',
+              color: '#e2c286',
               fontWeight: 800,
               marginTop: '12px',
               paddingTop: '10px',
-              borderTop: '1px solid rgba(134, 239, 172, 0.25)',
-              letterSpacing: '0.12em'
+              borderTop: '1px solid rgba(194, 157, 89, 0.25)',
+              letterSpacing: '0.12em',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px'
             }}>
-              📞 CONTACT US NOW: 0932 432 4742
+              <Phone size={15} color="#e2c286" />
+              <span>CONTACT US NOW: 0932 432 4742</span>
             </div>
           </div>
         </div>
@@ -147,7 +155,7 @@ export function LoginPage({ onLogin, notify }) {
           }}>
             <div>
               <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#2f6b4e', letterSpacing: '0.1em', display: 'flex', alignItems: 'center', gap: '6px', textTransform: 'uppercase' }}>
-                <span style={{ color: '#2f6b4e' }}>🌿</span> ONLINE RESERVATION
+                <Sparkles size={14} color="#c29d59" /> ONLINE RESERVATION
               </span>
               <strong style={{ fontSize: '1.08rem', color: '#183324', display: 'block', marginTop: '3px', fontFamily: "'Playfair Display', Georgia, serif" }}>
                 Looking to Book an Appointment?
