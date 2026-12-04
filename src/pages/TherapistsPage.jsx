@@ -1,15 +1,18 @@
 import React, { useState } from 'react';
-import { UserRound, UserRoundPlus, Pencil, ChevronRight, UserX, UserCheck, Clock3 } from 'lucide-react';
-import { PageHeading, EmptyState, LoadingLine, InlineError, Modal, Field, SpaMassageIcon, useApiData } from '../components/Common';
+import { UserRound, UserRoundPlus, Pencil, ChevronRight, UserX, UserCheck, Clock3, Camera } from 'lucide-react';
+import { PageHeading, EmptyState, LoadingLine, InlineError, Modal, Field, SpaMassageIcon, PhotoPickerField, useApiData } from '../components/Common';
 import { api } from '../api';
 
 export function TherapistsPage({ user, refreshKey, onChanged, notify }) {
   const { data, loading, error } = useApiData('/api/therapists', refreshKey);
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [form, setForm] = useState({ name: '', role: 'Therapist', shift_schedule: '8:00 AM - 5:00 PM', phone: '', gender: 'female' });
+  const [form, setForm] = useState({ name: '', role: 'Therapist', shift_schedule: '8:00 AM - 5:00 PM', phone: '', gender: 'female', photo_url: '' });
   const [saving, setSaving] = useState(false);
   const [togglingAttendance, setTogglingAttendance] = useState(null);
+  const [photoTarget, setPhotoTarget] = useState(null);
+  const [quickPhotoUrl, setQuickPhotoUrl] = useState('');
+  const [savingPhoto, setSavingPhoto] = useState(false);
 
   const managers = ['owner', 'admin'].includes(user.role);
   const staff = ['owner', 'admin', 'receptionist'].includes(user.role);
@@ -24,11 +27,36 @@ export function TherapistsPage({ user, refreshKey, onChanged, notify }) {
             role: t.role || 'Therapist',
             shift_schedule: t.shift_schedule || '',
             phone: t.phone || '',
-            gender: t.gender || 'female'
+            gender: t.gender || 'female',
+            photo_url: t.photo_url || ''
           }
-        : { name: '', role: 'Therapist', shift_schedule: '8:00 AM - 5:00 PM', phone: '', gender: 'female' }
+        : { name: '', role: 'Therapist', shift_schedule: '8:00 AM - 5:00 PM', phone: '', gender: 'female', photo_url: '' }
     );
     setShowModal(true);
+  };
+
+  const openQuickPhoto = (t) => {
+    setPhotoTarget(t);
+    setQuickPhotoUrl(t.photo_url || '');
+  };
+
+  const saveQuickPhoto = async (e) => {
+    e.preventDefault();
+    if (!photoTarget) return;
+    setSavingPhoto(true);
+    try {
+      const res = await api(`/api/therapists/${photoTarget.id}/photo`, {
+        method: 'PATCH',
+        body: JSON.stringify({ photo_url: quickPhotoUrl })
+      });
+      notify(res.message || 'Staff photo updated.');
+      setPhotoTarget(null);
+      onChanged();
+    } catch (err) {
+      notify(err.message, 'error');
+    } finally {
+      setSavingPhoto(false);
+    }
   };
 
   const save = async (e) => {
@@ -111,10 +139,16 @@ export function TherapistsPage({ user, refreshKey, onChanged, notify }) {
           className={`therapist-avatar avatar-tone-${i % 5}`}
           style={{
             background: 'rgba(47, 107, 78, 0.14)',
-            color: 'var(--brand-primary, #234d38)'
+            color: 'var(--brand-primary, #234d38)',
+            overflow: 'hidden',
+            border: t.photo_url ? '1.5px solid #c29d59' : undefined
           }}
         >
-          <UserRound size={24} />
+          {t.photo_url ? (
+            <img src={t.photo_url} alt={t.name} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+          ) : (
+            <UserRound size={24} />
+          )}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
           {Boolean(t.is_absent) ? (
@@ -147,11 +181,18 @@ export function TherapistsPage({ user, refreshKey, onChanged, notify }) {
             </span>
           )}
         </div>
-        {managers && (
-          <button className="icon-button therapist-more" onClick={() => open(t)} title="Edit profile">
-            <Pencil size={15} />
-          </button>
-        )}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginLeft: 'auto' }}>
+          {staff && (
+            <button type="button" className="icon-button therapist-more" onClick={() => openQuickPhoto(t)} title="Change photo">
+              <Camera size={15} />
+            </button>
+          )}
+          {managers && (
+            <button type="button" className="icon-button therapist-more" onClick={() => open(t)} title="Edit profile">
+              <Pencil size={15} />
+            </button>
+          )}
+        </div>
       </div>
 
       <div style={{ marginTop: '10px', marginBottom: '4px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
@@ -283,9 +324,40 @@ export function TherapistsPage({ user, refreshKey, onChanged, notify }) {
               />
             </div>
             <Field label="Contact number (11 digits)" value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} placeholder="09XXXXXXXXX" />
+            <PhotoPickerField
+              label="Staff Portrait Photo (Optional)"
+              value={form.photo_url}
+              defaultPreview=""
+              circular
+              showPresets={false}
+              onChange={(url) => setForm({ ...form, photo_url: url })}
+              hint="Displayed on the Care Team roster and public About section."
+              notify={notify}
+            />
             <div className="modal-actions">
               <button type="button" className="secondary-button" onClick={() => setShowModal(false)}>Cancel</button>
               <button className="primary-button" disabled={saving}>{saving ? 'Saving...' : editing ? 'Save changes' : 'Add staff'}</button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {photoTarget && (
+        <Modal title="Update staff photo" subtitle={photoTarget.name} onClose={() => setPhotoTarget(null)}>
+          <form onSubmit={saveQuickPhoto} className="modal-form">
+            <PhotoPickerField
+              label="Staff Portrait"
+              value={quickPhotoUrl}
+              defaultPreview=""
+              circular
+              showPresets={false}
+              onChange={setQuickPhotoUrl}
+              hint="Shown on the roster and SPARAYA About Care Team section."
+              notify={notify}
+            />
+            <div className="modal-actions">
+              <button type="button" className="secondary-button" onClick={() => setPhotoTarget(null)}>Cancel</button>
+              <button className="primary-button" disabled={savingPhoto}>{savingPhoto ? 'Saving...' : 'Save photo'}</button>
             </div>
           </form>
         </Modal>

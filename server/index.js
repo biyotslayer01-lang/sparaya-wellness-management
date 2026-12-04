@@ -39,7 +39,7 @@ app.use(helmet({
   },
   crossOriginEmbedderPolicy: false
 }));
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '5mb' }));
 app.use(cookieParser());
 
 const authLimiter = rateLimit({
@@ -134,6 +134,21 @@ const allow = (...roles) => (req, res, next) => {
 };
 const staff = allow('owner', 'admin', 'receptionist');
 const managers = allow('owner', 'admin');
+
+function validatePhotoUrl(raw) {
+  const val = String(raw ?? '').trim();
+  if (!val) return { ok: true, value: '' };
+  if (val.length > 2_500_000) {
+    return { ok: false, error: 'Image is too large. Please upload a smaller image (under 2MB).' };
+  }
+  const isDataImage = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(val);
+  const isHttpImage = /^https?:\/\/[^\s"'<>]+$/i.test(val);
+  const isLocalPath = /^\/[A-Za-z0-9_.\-/]+$/.test(val) && !val.includes('..');
+  if (!isDataImage && !isHttpImage && !isLocalPath) {
+    return { ok: false, error: 'Invalid photo format. Upload a PNG/JPG/WebP image or use a valid image URL.' };
+  }
+  return { ok: true, value: val };
+}
 
 function audit(userId, action, entity, entityId, details = '') {
   db.prepare(`INSERT INTO audit_logs (user_id,action,entity,entity_id,details) VALUES (?,?,?,?,?)`)
@@ -263,7 +278,7 @@ app.get('/api/public/services', (_req, res) => {
     GROUP BY a.service_id
   `).all();
   const countMap = new Map(recentCounts.map((r) => [Number(r.service_id), Number(r.recent_bookings || 0)]));
-  const rawServices = db.prepare('SELECT id,name,description,price,duration_minutes FROM services WHERE active = 1 ORDER BY price ASC, name ASC').all();
+  const rawServices = db.prepare('SELECT id,name,description,price,duration_minutes,image_url FROM services WHERE active = 1 ORDER BY price ASC, name ASC').all();
   const rankedIds = [...rawServices]
     .filter((s) => (countMap.get(Number(s.id)) || 0) > 0)
     .sort((a, b) => (countMap.get(Number(b.id)) || 0) - (countMap.get(Number(a.id)) || 0) || a.price - b.price)
@@ -278,8 +293,16 @@ app.get('/api/public/services', (_req, res) => {
   res.json({ services, bestseller_source: rankedIds.length > 0 ? 'recent_7_days' : 'none' });
 });
 app.get('/api/public/therapists', (_req, res) => {
-  const therapists = db.prepare('SELECT id,name,gender,role,shift_schedule,is_absent FROM therapists WHERE active = 1 ORDER BY id ASC').all();
+  const therapists = db.prepare('SELECT id,name,gender,role,shift_schedule,is_absent,photo_url FROM therapists WHERE active = 1 ORDER BY id ASC').all();
   res.json({ therapists });
+});
+app.get('/api/public/media', (_req, res) => {
+  const rows = db.prepare('SELECT key, value FROM site_media').all();
+  const media = { hero_image: '', brand_logo: '' };
+  for (const r of rows) {
+    media[r.key] = r.value || '';
+  }
+  res.json({ media });
 });
 app.post('/api/public/appointments', (req, res) => {
   const fullName = String(req.body?.full_name || '').trim();
@@ -416,8 +439,10 @@ app.post('/api/therapists', managers, (req, res) => {
   const gender = req.body?.gender === 'male' ? 'male' : 'female';
   const role = String(req.body?.role || 'Therapist').trim() || 'Therapist';
   const shiftSchedule = String(req.body?.shift_schedule || '').trim();
+  const photoCheck = validatePhotoUrl(req.body?.photo_url);
+  if (!photoCheck.ok) return res.status(400).json({ error: photoCheck.error });
   if (!name || name.length > 120) return res.status(400).json({ error: 'Enter a therapist name.' });
-  const result = db.prepare('INSERT INTO therapists (name,phone,gender,role,shift_schedule,is_absent) VALUES (?,?,?,?,?,0)').run(name, phone, gender, role, shiftSchedule);
+  const result = db.prepare('INSERT INTO therapists (name,phone,gender,role,shift_schedule,is_absent,photo_url) VALUES (?,?,?,?,?,0,?)').run(name, phone, gender, role, shiftSchedule, photoCheck.value);
   audit(req.user.id, 'CREATE', 'therapist', result.lastInsertRowid, name);
   res.status(201).json({ message: 'Therapist added successfully.' });
 });
@@ -430,11 +455,23 @@ app.put('/api/therapists/:id', managers, (req, res) => {
   const shiftSchedule = String(req.body?.shift_schedule || '').trim();
   const active = req.body?.active === false ? 0 : 1;
   const isAbsent = req.body?.is_absent ? 1 : 0;
+  const photoCheck = validatePhotoUrl(req.body?.photo_url);
+  if (!photoCheck.ok) return res.status(400).json({ error: photoCheck.error });
   if (!name || name.length > 120) return res.status(400).json({ error: 'Enter a therapist name.' });
-  const result = db.prepare('UPDATE therapists SET name=?,phone=?,gender=?,role=?,shift_schedule=?,active=?,is_absent=? WHERE id=?').run(name, phone, gender, role, shiftSchedule, active, isAbsent, id);
+  const result = db.prepare('UPDATE therapists SET name=?,phone=?,gender=?,role=?,shift_schedule=?,active=?,is_absent=?,photo_url=? WHERE id=?').run(name, phone, gender, role, shiftSchedule, active, isAbsent, photoCheck.value, id);
   if (!result.changes) return res.status(404).json({ error: 'Therapist not found.' });
   audit(req.user.id, 'UPDATE', 'therapist', id, `${name} (absent=${isAbsent})`);
   res.json({ message: 'Therapist updated successfully.' });
+});
+
+app.patch('/api/therapists/:id/photo', staff, (req, res) => {
+  const id = Number(req.params.id);
+  const photoCheck = validatePhotoUrl(req.body?.photo_url);
+  if (!photoCheck.ok) return res.status(400).json({ error: photoCheck.error });
+  const result = db.prepare('UPDATE therapists SET photo_url = ? WHERE id = ?').run(photoCheck.value, id);
+  if (!result.changes) return res.status(404).json({ error: 'Therapist not found.' });
+  audit(req.user.id, 'UPDATE_PHOTO', 'therapist', id, photoCheck.value ? 'Custom photo updated' : 'Photo reset to default');
+  res.json({ message: photoCheck.value ? 'Staff photo updated.' : 'Staff photo reset to default.', photo_url: photoCheck.value });
 });
 
 // Dedicated quick toggle for Attendance (ABSENT / PRESENT)
@@ -458,8 +495,10 @@ app.post('/api/services', managers, (req, res) => {
   const description = String(req.body?.description || '').trim();
   const price = Number(req.body?.price);
   const duration = Number(req.body?.duration_minutes || 60);
+  const photoCheck = validatePhotoUrl(req.body?.image_url);
+  if (!photoCheck.ok) return res.status(400).json({ error: photoCheck.error });
   if (!name || name.length > 120 || !Number.isFinite(price) || price < 0 || !Number.isInteger(duration) || duration < 1 || duration > 600) return res.status(400).json({ error: 'Enter a valid service name, price, and duration.' });
-  const result = db.prepare('INSERT INTO services (name,description,price,duration_minutes) VALUES (?,?,?,?)').run(name, description, price, duration);
+  const result = db.prepare('INSERT INTO services (name,description,price,duration_minutes,image_url) VALUES (?,?,?,?,?)').run(name, description, price, duration, photoCheck.value);
   audit(req.user.id, 'CREATE', 'service', result.lastInsertRowid, name);
   res.status(201).json({ message: 'Service added successfully.' });
 });
@@ -470,11 +509,39 @@ app.put('/api/services/:id', managers, (req, res) => {
   const price = Number(req.body?.price);
   const duration = Number(req.body?.duration_minutes || 60);
   const active = req.body?.active === false ? 0 : 1;
+  const photoCheck = validatePhotoUrl(req.body?.image_url);
+  if (!photoCheck.ok) return res.status(400).json({ error: photoCheck.error });
   if (!name || name.length > 120 || !Number.isFinite(price) || price < 0 || !Number.isInteger(duration) || duration < 1 || duration > 600) return res.status(400).json({ error: 'Enter valid service details.' });
-  const result = db.prepare('UPDATE services SET name=?,description=?,price=?,duration_minutes=?,active=? WHERE id=?').run(name, description, price, duration, active, id);
+  const result = db.prepare('UPDATE services SET name=?,description=?,price=?,duration_minutes=?,active=?,image_url=? WHERE id=?').run(name, description, price, duration, active, photoCheck.value, id);
   if (!result.changes) return res.status(404).json({ error: 'Service not found.' });
   audit(req.user.id, 'UPDATE', 'service', id, name);
   res.json({ message: 'Service updated successfully.' });
+});
+app.patch('/api/services/:id/photo', staff, (req, res) => {
+  const id = Number(req.params.id);
+  const photoCheck = validatePhotoUrl(req.body?.image_url);
+  if (!photoCheck.ok) return res.status(400).json({ error: photoCheck.error });
+  const result = db.prepare('UPDATE services SET image_url = ? WHERE id = ?').run(photoCheck.value, id);
+  if (!result.changes) return res.status(404).json({ error: 'Service not found.' });
+  audit(req.user.id, 'UPDATE_PHOTO', 'service', id, photoCheck.value ? 'Custom photo updated' : 'Photo reset to default');
+  res.json({ message: photoCheck.value ? 'Treatment photo updated.' : 'Treatment photo reset to default.', image_url: photoCheck.value });
+});
+app.put('/api/media', staff, (req, res) => {
+  const allowedKeys = ['hero_image', 'brand_logo'];
+  const upsert = db.prepare(`INSERT INTO site_media (key, value, updated_at) VALUES (?, ?, datetime('now','localtime'))
+    ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now','localtime')`);
+  for (const key of allowedKeys) {
+    if (Object.prototype.hasOwnProperty.call(req.body || {}, key)) {
+      const check = validatePhotoUrl(req.body[key]);
+      if (!check.ok) return res.status(400).json({ error: check.error });
+      upsert.run(key, check.value);
+    }
+  }
+  const rows = db.prepare('SELECT key, value FROM site_media').all();
+  const media = { hero_image: '', brand_logo: '' };
+  for (const r of rows) media[r.key] = r.value || '';
+  audit(req.user.id, 'UPDATE_MEDIA', 'site_media', null, 'Website photos updated');
+  res.json({ message: 'Website photos updated successfully.', media });
 });
 
 // Appointments

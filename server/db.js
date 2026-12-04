@@ -177,6 +177,23 @@ try {
   if (!custCols.includes('control_no')) {
     db.exec("ALTER TABLE customers ADD COLUMN control_no TEXT DEFAULT ''");
   }
+
+  const svcCols = db.prepare("PRAGMA table_info(services)").all().map((c) => c.name);
+  if (!svcCols.includes('image_url')) {
+    db.exec("ALTER TABLE services ADD COLUMN image_url TEXT DEFAULT ''");
+  }
+
+  if (!therapistCols.includes('photo_url')) {
+    db.exec("ALTER TABLE therapists ADD COLUMN photo_url TEXT DEFAULT ''");
+  }
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS site_media (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL DEFAULT '',
+      updated_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+    );
+  `);
 } catch (_err) {
   // columns already exist
 }

@@ -73,8 +73,15 @@ const CATEGORIES = [
 
 export function BookingPage({ notify }) {
   const { data: serviceData, loading: servicesLoading } = useApiData('/api/public/services', 0);
+  const { data: mediaData } = useApiData('/api/public/media', 0);
+  const { data: therapistData } = useApiData('/api/public/therapists', 0);
   const [selectedCategory, setSelectedCategory] = useState('All Rituals');
   const [serviceSearch, setServiceSearch] = useState('');
+
+  const siteMedia = mediaData?.media || {};
+  const heroPhoto = siteMedia.hero_image || '/samples/massage-signature.jpg';
+  const brandLogo = siteMedia.brand_logo || '/sparaya-logo.jpg';
+  const careTeamList = therapistData?.therapists || [];
 
   const [form, setForm] = useState({
     full_name: '',
@@ -192,7 +199,7 @@ export function BookingPage({ notify }) {
           {/* Logo & Brand Identity */}
           <div className="sparaya-nav-brand" style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', minWidth: 0 }} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
             <div className="sparaya-nav-logo" style={{ width: '44px', height: '44px', flexShrink: 0, borderRadius: '50%', background: '#132e22', border: '1.5px solid #c29d59', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', boxShadow: '0 4px 12px rgba(35,77,56,0.25)' }}>
-              <img src="/sparaya-logo.jpg" alt="SPARAYA" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              <img src={brandLogo} alt="SPARAYA" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             </div>
             <div style={{ minWidth: 0 }}>
               <div className="sparaya-nav-title" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '1.35rem', fontWeight: 800, color: 'var(--brand-primary, #234d38)', letterSpacing: '0.04em', lineHeight: 1.1 }}>
@@ -386,7 +393,7 @@ export function BookingPage({ notify }) {
               position: 'relative'
             }}>
               <img
-                src="/samples/massage-signature.jpg"
+                src={heroPhoto}
                 alt="SPARAYA Wellness and Beauty Center Sanctuary"
                 className="sparaya-hero-img"
                 style={{ width: '100%', height: '410px', objectFit: 'cover', display: 'block' }}
@@ -428,7 +435,7 @@ export function BookingPage({ notify }) {
               gap: '12px'
             }}>
               <div style={{ width: '44px', height: '44px', borderRadius: '50%', overflow: 'hidden', border: '1.5px solid #c29d59', flexShrink: 0 }}>
-                <img src="/sparaya-logo.jpg" alt="SPARAYA" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                <img src={brandLogo} alt="SPARAYA" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               </div>
               <div>
                 <div style={{ fontSize: '0.76rem', color: '#c29d59', fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Early Bird Starts At ₱149</div>
@@ -498,7 +505,7 @@ export function BookingPage({ notify }) {
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '18px' }}>
                 <div style={{ width: '62px', height: '62px', borderRadius: '50%', overflow: 'hidden', border: '2px solid #c29d59', flexShrink: 0 }}>
-                  <img src="/sparaya-logo.jpg" alt="SPAraya" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <img src={brandLogo} alt="SPAraya" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 </div>
                 <div>
                   <span style={{ fontSize: '0.74rem', color: '#e2c286', fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', display: 'block' }}>
@@ -652,33 +659,67 @@ export function BookingPage({ notify }) {
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: '12px' }}>
-              {[
-                ['MISS JANE', 'Head Therapist', '4:00 PM – 12:00 MN'],
-                ['MISS RR', 'Therapist', '8:00 AM – 5:00 PM'],
-                ['MISS KIT', 'Therapist', '8:00 AM – 5:00 PM'],
-                ['MISS SANVIRA', 'Therapist', '8:00 AM – 5:00 PM'],
-                ['MISS MELY', 'Therapist', '8:00 AM – 5:00 PM'],
-                ['MISS MARY', 'Therapist', '4:00 PM – 12:00 MN'],
-                ['SIR ALBERT', 'Therapist', '4:00 PM – 12:00 MN'],
-                ['MISS IRENE', 'Head Nail Tech', '11:00 AM – 8:00 PM'],
-                ['MISS GWEN', 'Therapist / Nail Tech', '11:00 AM – 8:00 PM'],
-                ['SIR DONG', 'Hair Stylist', '8:00 AM – 5:00 PM']
-              ].map(([name, role, shift]) => (
-                <div key={name} style={{
+              {(careTeamList.length > 0
+                ? careTeamList
+                : [
+                    { name: 'MISS JANE', role: 'Head Therapist', shift_schedule: '4:00 PM – 12:00 MN' },
+                    { name: 'MISS RR', role: 'Therapist', shift_schedule: '8:00 AM – 5:00 PM' },
+                    { name: 'MISS KIT', role: 'Therapist', shift_schedule: '8:00 AM – 5:00 PM' },
+                    { name: 'MISS SANVIRA', role: 'Therapist', shift_schedule: '8:00 AM – 5:00 PM' },
+                    { name: 'MISS MELY', role: 'Therapist', shift_schedule: '8:00 AM – 5:00 PM' },
+                    { name: 'MISS MARY', role: 'Therapist', shift_schedule: '4:00 PM – 12:00 MN' },
+                    { name: 'SIR ALBERT', role: 'Therapist', shift_schedule: '4:00 PM – 12:00 MN' },
+                    { name: 'MISS IRENE', role: 'Head Nail Tech', shift_schedule: '11:00 AM – 8:00 PM' },
+                    { name: 'MISS GWEN', role: 'Therapist / Nail Tech', shift_schedule: '11:00 AM – 8:00 PM' },
+                    { name: 'SIR DONG', role: 'Hair Stylist', shift_schedule: '8:00 AM – 5:00 PM' }
+                  ]
+              ).map((member) => (
+                <div key={member.id || member.name} style={{
                   background: 'var(--bg-card, #ffffff)',
                   border: '1px solid var(--border-color, #d8e5db)',
                   borderRadius: '14px',
-                  padding: '14px 16px'
+                  padding: '14px 16px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '12px'
                 }}>
-                  <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#c29d59', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '2px' }}>
-                    {role}
-                  </div>
-                  <strong style={{ fontSize: '1rem', color: 'var(--brand-primary, #234d38)', display: 'block', marginBottom: '4px' }}>
-                    {name}
-                  </strong>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.78rem', color: 'var(--text-secondary, #3b5747)', fontWeight: 600 }}>
-                    <Clock3 size={12} color="#2f6b4e" />
-                    <span>{shift}</span>
+                  {member.photo_url ? (
+                    <img
+                      src={member.photo_url}
+                      alt={member.name}
+                      style={{ width: '44px', height: '44px', borderRadius: '50%', objectFit: 'cover', border: '1.5px solid #c29d59', flexShrink: 0 }}
+                    />
+                  ) : (
+                    <div
+                      style={{
+                        width: '44px',
+                        height: '44px',
+                        borderRadius: '50%',
+                        background: 'var(--chip-bg, #eaf3ed)',
+                        border: '1px solid rgba(194, 157, 89, 0.4)',
+                        color: 'var(--brand-primary, #234d38)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontWeight: 800,
+                        fontSize: '0.88rem',
+                        flexShrink: 0
+                      }}
+                    >
+                      {String(member.name || 'S').split(' ').slice(-1)[0].slice(0, 2)}
+                    </div>
+                  )}
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#c29d59', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '2px' }}>
+                      {member.role || 'Therapist'}
+                    </div>
+                    <strong style={{ fontSize: '0.96rem', color: 'var(--brand-primary, #234d38)', display: 'block', marginBottom: '3px' }}>
+                      {member.name}
+                    </strong>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.76rem', color: 'var(--text-secondary, #3b5747)', fontWeight: 600 }}>
+                      <Clock3 size={12} color="#2f6b4e" />
+                      <span>{member.shift_schedule || 'Flexible Shift'}</span>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -898,7 +939,7 @@ export function BookingPage({ notify }) {
           ) : (
             filteredServices.map((svc) => {
               const isSelected = String(form.service_id) === String(svc.id);
-              const cardImage = getServiceImage(svc.name);
+              const cardImage = svc.image_url || getServiceImage(svc.name);
               return (
                 <div
                   key={svc.id}
@@ -1507,7 +1548,7 @@ export function BookingPage({ notify }) {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
               <div style={{ width: '44px', height: '44px', borderRadius: '50%', background: '#123225', border: '1.5px solid #c29d59', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-                <img src="/sparaya-logo.jpg" alt="SPARAYA" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
+                <img src={brandLogo} alt="SPARAYA" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} />
               </div>
               <span style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '1.4rem', fontWeight: 800, color: '#ffffff', letterSpacing: '0.04em' }}>
                 SPARAYA
