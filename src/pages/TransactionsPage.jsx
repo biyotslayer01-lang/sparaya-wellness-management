@@ -219,7 +219,7 @@ export function TransactionsPage({ refreshKey, onChanged, notify }) {
               type="select"
               value={form.method}
               onChange={(v) => updateForm('method', v)}
-              options={['Cash', 'GCash', 'Maya', 'Card', 'Other'].map((v) => ({ value: v, label: v }))}
+              options={['Cash', 'GCash'].map((v) => ({ value: v, label: v }))}
             />
             <Field label="Reference / notes (optional)" value={form.reference} onChange={(v) => updateForm('reference', v)} placeholder="Reference number or note" />
             <div className="modal-actions">

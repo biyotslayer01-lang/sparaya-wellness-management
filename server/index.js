@@ -745,7 +745,7 @@ app.post('/api/payments', staff, (req, res) => {
   if (appointment.status === 'cancelled') return res.status(400).json({ error: 'Cancelled appointments cannot be paid.' });
   if (!['confirmed','completed'].includes(appointment.status)) return res.status(400).json({ error: 'Confirm the appointment before recording its payment.' });
   if (db.prepare('SELECT id FROM payments WHERE appointment_id=?').get(appointmentId)) return res.status(409).json({ error: 'A payment is already recorded for this appointment.' });
-  if (!['Cash','GCash','Maya','Card','Other'].includes(method)) return res.status(400).json({ error: 'Choose a valid payment method.' });
+  if (!['Cash', 'GCash'].includes(method)) return res.status(400).json({ error: 'Choose Cash or GCash as the payment method.' });
   const amount = req.body?.amount === undefined || req.body?.amount === '' ? (Number(appointment.price) + Number(appointment.room_fee || 0)) : Number(req.body.amount);
   if (!Number.isFinite(amount) || amount < 0) return res.status(400).json({ error: 'Enter a valid payment amount.' });
   const discountType = String(req.body?.discount_type || 'None');

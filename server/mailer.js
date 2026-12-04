@@ -273,7 +273,7 @@ Inaanyayahan po namin kayong magtungo sa itinakdang oras para sa agarang relaxat
       </table>
 
       <p style="font-size: 13px; color: #7a5057; margin: 0 0 10px;">
-        Maaaring magbayad sa reception area gamit ang <strong>Cash, GCash, o Maya</strong> pagdating sa branch.
+        Maaaring magbayad sa reception area gamit ang <strong>Cash o GCash</strong> pagdating sa branch.
       </p>
     </div>
     <div class="footer">
