@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import * as XLSX from 'xlsx';
-import { Download, CalendarDays, Banknote, Package, AlertTriangle, FileBarChart2, ShieldCheck, Stethoscope, FileSpreadsheet } from 'lucide-react';
-import { PageHeading, StatCard, EmptyState, LoadingLine, InlineError, ReceiptIcon, useApiData } from '../components/Common';
+import { Download, CalendarDays, Banknote, Package, AlertTriangle, FileBarChart2, ShieldCheck, FileSpreadsheet } from 'lucide-react';
+import { PageHeading, StatCard, EmptyState, LoadingLine, InlineError, ReceiptIcon, SpaMassageIcon, useApiData } from '../components/Common';
 import { TransactionTable } from './TransactionsPage';
 import { dateLabel, money, titleCase, todayString } from '../api';
 
@@ -168,7 +168,7 @@ export function ReportsPage({ refreshKey }) {
             </table>
           </div>
         ) : (
-          <EmptyState icon={Stethoscope} title="No therapist performance recorded" description="Completed paid appointments will populate the therapist summary." />
+          <EmptyState icon={SpaMassageIcon} title="No therapist performance recorded" description="Completed paid appointments will populate the therapist summary." />
         )}
       </section>
 

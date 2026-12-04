@@ -1,10 +1,34 @@
 import React, { useState, useEffect } from 'react';
 import {
   AlertTriangle, ArrowUpRight, CheckCircle2, ChevronRight, ClipboardList,
-  LayoutDashboard, CalendarDays, Users, Stethoscope, Sparkles, Boxes, Wallet,
+  LayoutDashboard, CalendarDays, Users, Sparkles, Boxes, Wallet,
   FileBarChart2, UserCog, Plus, X
 } from 'lucide-react';
 import { api, titleCase } from '../api';
+
+export function SpaMassageIcon({ size = 18, strokeWidth = 1.9, className = '' }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M12.2 3.2c1.2-.1 2.1.8 2.1 2.1 0 1.4-.9 2.6-2 2.8-1.1.1-2-.7-2-2 0-1.4.8-2.8 1.9-2.9Z" />
+      <path d="M9.6 8.6C7.4 9.5 5.9 11.7 5 14.8" />
+      <path d="M11.6 9c1.2 1.7 2 3.6 2.5 5.6" />
+      <path d="M9.7 10.8c.7 1.4 1.6 2.8 2.6 4.1" />
+      <path d="M15.8 16.4c.5-1.4 1.9-2.1 3-1.6 1 .5 1.4 1.8.8 3" />
+      <path d="M3.5 17.4c2.1.9 4.2.8 6.4-.5 1.8-1 3.3-.9 4.9.3 1.4 1.1 3 2.1 5.7 2.5H4" />
+    </svg>
+  );
+}
 
 export const ROLE_LABELS = {
   owner: 'Business Owner',
@@ -17,7 +41,7 @@ export const NAV_ITEMS = [
   { id: 'dashboard', label: 'Overview', icon: LayoutDashboard, roles: ['owner', 'admin', 'receptionist', 'therapist'] },
   { id: 'appointments', label: 'Appointments', icon: CalendarDays, roles: ['owner', 'admin', 'receptionist', 'therapist'] },
   { id: 'customers', label: 'Customers', icon: Users, roles: ['owner', 'admin', 'receptionist'] },
-  { id: 'therapists', label: 'Therapists & Staff', icon: Stethoscope, roles: ['owner', 'admin', 'receptionist'] },
+  { id: 'therapists', label: 'Therapists & Staff', icon: SpaMassageIcon, roles: ['owner', 'admin', 'receptionist'] },
   { id: 'services', label: 'Services & prices', icon: Sparkles, roles: ['owner', 'admin'] },
   { id: 'inventory', label: 'Inventory', icon: Boxes, roles: ['owner', 'admin', 'receptionist'] },
   { id: 'transactions', label: 'Transactions', icon: Wallet, roles: ['owner', 'admin', 'receptionist'] },

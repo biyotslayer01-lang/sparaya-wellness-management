@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { UserRound, UserRoundPlus, Pencil, ChevronRight, Stethoscope, UserX, UserCheck, Clock3 } from 'lucide-react';
-import { PageHeading, EmptyState, LoadingLine, InlineError, Modal, Field, useApiData } from '../components/Common';
+import { UserRound, UserRoundPlus, Pencil, ChevronRight, UserX, UserCheck, Clock3 } from 'lucide-react';
+import { PageHeading, EmptyState, LoadingLine, InlineError, Modal, Field, SpaMassageIcon, useApiData } from '../components/Common';
 import { api } from '../api';
 
 export function TherapistsPage({ user, refreshKey, onChanged, notify }) {
@@ -253,7 +253,7 @@ export function TherapistsPage({ user, refreshKey, onChanged, notify }) {
 
       {error && <InlineError message={error} />}
       {!loading && !therapists.length && (
-        <EmptyState icon={Stethoscope} title="No therapist profiles" description="Add the therapists and specialists assigned to this branch." />
+        <EmptyState icon={SpaMassageIcon} title="No therapist profiles" description="Add the therapists and specialists assigned to this branch." />
       )}
 
       {showModal && (
