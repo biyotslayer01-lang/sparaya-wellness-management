@@ -116,7 +116,6 @@ async function sendBookingConfirmedEmail({ to, customerName, serviceName, therap
 <body>
   <div class="card">
     <div class="header">
-      <div style="font-size: 28px;">🌿</div>
       <h1>SPARAYA</h1>
       <p>Wellness &amp; Beauty Center · SJDM Bulacan</p>
       <div class="badge">✓ APPOINTMENT CONFIRMED</div>
@@ -238,7 +237,6 @@ Inaanyayahan po namin kayong magtungo sa itinakdang oras para sa agarang relaxat
       <p>Brigino Hospital Building, in front of SM San Jose, SJDM Bulacan</p>
     </div>
     <div class="content">
-      <div class="clock-icon">🌿✨</div>
       <h2 class="title">Handa na po ang inyong Iskedyul!</h2>
       <p class="msg">
         Magandang araw po, <strong>${customerName}</strong>! Ipinapaalala po namin ang inyong reservation sa SPARAYA Wellness and Beauty Center. Narito po ang buong detalye:
@@ -260,7 +258,7 @@ Inaanyayahan po namin kayong magtungo sa itinakdang oras para sa agarang relaxat
         </tr>
         <tr>
           <td class="label">💆 Serbisyo / Package</td>
-          <td class="value">${serviceName} ${hasRoom ? '<span style="color:#881c2d;">(+Private Room)</span>' : ''}</td>
+          <td class="value">${serviceName} ${hasRoom ? '<span style="color:#c29d59;">(+Private Room)</span>' : ''}</td>
         </tr>
         <tr>
           <td class="label">👤 Assigned Therapist</td>
@@ -272,14 +270,14 @@ Inaanyayahan po namin kayong magtungo sa itinakdang oras para sa agarang relaxat
         </tr>
       </table>
 
-      <p style="font-size: 13px; color: #7a5057; margin: 0 0 10px;">
+      <p style="font-size: 13px; color: #3b5747; margin: 0 0 10px;">
         Maaaring magbayad sa reception area gamit ang <strong>Cash o GCash</strong> pagdating sa branch.
       </p>
     </div>
     <div class="footer">
-      <strong>WJ Wellness Spa</strong><br>
-      📍 2nd Floor JJMB Building, Brgy. Gaya-gaya, San Jose del Monte, Bulacan<br>
-      📞 Hotline: <a href="tel:09358548741" style="color: #881c2d; font-weight: 700; text-decoration: none;">0935-8548-741</a>
+      <strong>SPARAYA Wellness and Beauty Center</strong><br>
+      2nd Floor Brigino General Hospital Building, in front of SM City San Jose, San Jose del Monte, Bulacan<br>
+      Hotline: <a href="tel:09324324742" style="color: #234d38; font-weight: 700; text-decoration: none;">0932 432 4742</a>
     </div>
   </div>
 </body>

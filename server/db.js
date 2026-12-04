@@ -3,11 +3,17 @@ const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcryptjs');
 
-const configuredPath = process.env.DB_PATH || path.join(__dirname, 'data', '2hands.sqlite');
+const defaultDbPath = path.join(__dirname, 'data', 'sparaya.sqlite');
+const legacyDbPath = path.join(__dirname, 'data', '2hands.sqlite');
+const configuredPath = process.env.DB_PATH || defaultDbPath;
 const dbPath = path.isAbsolute(configuredPath)
   ? configuredPath
   : path.resolve(__dirname, '..', configuredPath);
 fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+// Preserve existing local data when transitioning from legacy 2hands.sqlite to sparaya.sqlite
+if (!fs.existsSync(dbPath) && fs.existsSync(legacyDbPath)) {
+  fs.copyFileSync(legacyDbPath, dbPath);
+}
 
 const db = new Database(dbPath);
 db.pragma('journal_mode = WAL');

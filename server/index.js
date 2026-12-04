@@ -89,8 +89,9 @@ function requireCsrf(req, res, next) {
 }
 app.use('/api', requireCsrf);
 
+const JWT_ISSUER = 'sparaya-wellness';
 function signInCookie(res, user) {
-  const token = jwt.sign({ sub: user.id }, JWT_SECRET, { expiresIn: '8h', issuer: '2hands-wellness' });
+  const token = jwt.sign({ sub: user.id }, JWT_SECRET, { expiresIn: '8h', issuer: JWT_ISSUER });
   res.cookie('auth_token', token, {
     httpOnly: true,
     secure: isProduction,
@@ -114,7 +115,7 @@ function authenticate(req, res, next) {
   const token = req.cookies.auth_token;
   if (!token) return res.status(401).json({ error: 'Please log in to continue.' });
   try {
-    const payload = jwt.verify(token, JWT_SECRET, { issuer: '2hands-wellness' });
+    const payload = jwt.verify(token, JWT_SECRET, { issuer: JWT_ISSUER });
     const user = db.prepare('SELECT id,full_name,email,role,therapist_id,active FROM users WHERE id = ?').get(payload.sub);
     if (!user || !user.active) {
       res.clearCookie('auth_token', { httpOnly: true, secure: isProduction, sameSite: 'lax', path: '/' });
@@ -240,7 +241,7 @@ function generateCaptchaChallenge(userId) {
   const captchaToken = jwt.sign(
     { sub: userId, code, jti, purpose: 'login_captcha' },
     JWT_SECRET,
-    { expiresIn: '5m', issuer: '2hands-wellness' }
+    { expiresIn: '5m', issuer: JWT_ISSUER }
   );
 
   // Build crisp SVG challenge with botanical lines and per-character transform
@@ -290,7 +291,7 @@ app.post('/api/auth/login', authLimiter, async (req, res) => {
   const pendingToken = jwt.sign(
     { sub: user.id, purpose: 'captcha_pending' },
     JWT_SECRET,
-    { expiresIn: '5m', issuer: '2hands-wellness' }
+    { expiresIn: '5m', issuer: JWT_ISSUER }
   );
   const { captchaToken, captchaImage } = generateCaptchaChallenge(user.id);
   res.json({
@@ -306,7 +307,7 @@ app.post('/api/auth/refresh-captcha', (req, res) => {
   const pendingToken = String(req.body?.pendingToken || '');
   if (!pendingToken) return res.status(400).json({ error: 'Verification session missing. Please sign in again.' });
   try {
-    const payload = jwt.verify(pendingToken, JWT_SECRET, { issuer: '2hands-wellness' });
+    const payload = jwt.verify(pendingToken, JWT_SECRET, { issuer: JWT_ISSUER });
     if (payload.purpose !== 'captcha_pending') throw new Error('INVALID_PURPOSE');
     const user = db.prepare('SELECT id, active FROM users WHERE id = ?').get(payload.sub);
     if (!user || !user.active) return res.status(401).json({ error: 'Account unavailable. Please sign in again.' });
@@ -328,8 +329,8 @@ app.post('/api/auth/verify-captcha', authLimiter, (req, res) => {
   let pending;
   let challenge;
   try {
-    pending = jwt.verify(pendingToken, JWT_SECRET, { issuer: '2hands-wellness' });
-    challenge = jwt.verify(captchaToken, JWT_SECRET, { issuer: '2hands-wellness' });
+    pending = jwt.verify(pendingToken, JWT_SECRET, { issuer: JWT_ISSUER });
+    challenge = jwt.verify(captchaToken, JWT_SECRET, { issuer: JWT_ISSUER });
   } catch (_err) {
     return res.status(401).json({ error: 'Verification expired. Please sign in again.', expired: true });
   }
@@ -822,7 +823,7 @@ app.post('/api/appointments/:id/remind', staff, async (req, res) => {
   const label = minutesBefore === 60 ? '1-hour' : '30-minute';
   audit(req.user.id, 'REMIND', 'appointment', id, `Sent ${label} advance reminder to ${appt.customer_name}`);
 
-  const smsText = `Hi ${appt.customer_name}! Paalala mula sa WJ Wellness Spa: May appointment kayo ngayong ${appt.appointment_date} sa ganap na ${appt.start_time}. Oras na dapat andon na: ${arriveByTime}. Serbisyo: ${appt.service_name} (Total: ₱${totalAmount}). Therapist: ${appt.therapist_name || 'Staff'}. Kita-kits sa JJMB Bldg Gaya-gaya!`;
+  const smsText = `Hi ${appt.customer_name}! Paalala mula sa SPARAYA Wellness and Beauty Center: May appointment kayo ngayong ${appt.appointment_date} sa ganap na ${appt.start_time}. Oras na dapat andon na: ${arriveByTime}. Serbisyo: ${appt.service_name} (Total: ₱${totalAmount}). Therapist: ${appt.therapist_name || 'Staff'}. Kita-kits sa 2nd Flr Brigino General Hospital Bldg, in front of SM City San Jose!`;
 
   res.json({
     message: appt.customer_email
@@ -1080,7 +1081,7 @@ app.get('/api/reports', managers, (req, res) => {
 
 // Database backup download for administrators and owners
 app.get('/api/backup', managers, (req, res) => {
-  const filename = `2hands-backup-${todayLocal()}.sqlite`;
+  const filename = `sparaya-backup-${todayLocal()}.sqlite`;
   audit(req.user.id, 'BACKUP', 'database', null, 'Database backup downloaded');
   res.download(db.name, filename);
 });
@@ -1156,6 +1157,6 @@ app.use((err, _req, res, _next) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`WJ Wellness Spa API running at http://localhost:${PORT}`);
-  console.log(`SQLite database: ${process.env.DB_PATH || './server/data/2hands.sqlite'}`);
+  console.log(`SPARAYA Wellness & Beauty Center API running at http://localhost:${PORT}`);
+  console.log(`SQLite database: ${db.name}`);
 });

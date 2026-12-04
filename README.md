@@ -1,6 +1,6 @@
-# 2 Hands Massage & Wellness — Web-Based Management System
+# SPARAYA Wellness and Beauty Center — Web-Based Management System
 
-A full-stack web application prepared for the **2 Hands Massage & Wellness – San Jose del Monte, Bulacan Branch**. It follows the business modules described in the uploaded Chapter 1 and Chapter 2 thesis document.
+A full-stack web application prepared for **SPARAYA Wellness and Beauty Center – San Jose del Monte, Bulacan Branch** (2nd Floor Brigino General Hospital Building, in front of SM City San Jose).
 
 ## Technology
 
@@ -68,7 +68,7 @@ PORT=4000
 TZ=Asia/Manila
 NODE_ENV=development
 JWT_SECRET=replace-this-with-a-long-random-secret-before-deployment
-DB_PATH=./server/data/2hands.sqlite
+DB_PATH=./server/data/sparaya.sqlite
 ```
 
 ## 5. Run the system
@@ -141,15 +141,15 @@ Before entering real branch operations:
 The SQLite database is created automatically at:
 
 ```text
-server/data/2hands.sqlite
+server/data/sparaya.sqlite
 ```
 
-The database stores users, customers, therapists, services, appointments, payments, inventory items, stock movements, and audit logs.
+The database stores users, customers, therapists, services, appointments, payments, inventory items, stock movements, site media, and audit logs.
 
-To reset the project to its original demo data:
+To reset the project to its original seeded data:
 
 1. Stop the application with **Ctrl + C**.
-2. Delete `server/data/2hands.sqlite` (and any `2hands.sqlite-shm` or `2hands.sqlite-wal` files if present).
+2. Delete `server/data/sparaya.sqlite` (and any `sparaya.sqlite-shm` or `sparaya.sqlite-wal` files if present).
 3. Run `npm run dev` again.
 
 **Warning:** Resetting the database permanently deletes all data entered into the local system.
