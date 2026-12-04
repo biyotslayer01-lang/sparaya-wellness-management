@@ -27,10 +27,10 @@ npm -v
 
 ## 2. Open the project in VS Code
 
-1. Extract `2hands-spa-management.zip` to a folder on your computer.
+1. Extract `sparaya-wellness-management.zip` to a folder on your computer.
 2. Open Visual Studio Code.
 3. Select **File → Open Folder**.
-4. Choose the extracted `2hands-spa-management` folder (the folder containing `package.json`).
+4. Choose the extracted `sparaya-wellness-management` folder (the folder containing `package.json`).
 5. Open **Terminal → New Terminal**.
 
 ## 3. Install the dependencies
