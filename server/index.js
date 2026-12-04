@@ -250,8 +250,32 @@ app.post('/api/auth/logout', authenticate, (req, res) => {
 
 // Public booking page: customers can request an appointment without seeing internal records.
 app.get('/api/public/services', (_req, res) => {
-  const services = db.prepare('SELECT id,name,description,price,duration_minutes FROM services WHERE active = 1 ORDER BY price ASC, name ASC').all();
-  res.json({ services });
+  const recentCounts = db.prepare(`
+    SELECT a.service_id, COUNT(a.id) AS recent_bookings
+    FROM appointments a
+    LEFT JOIN payments p ON p.appointment_id = a.id
+    WHERE a.status != 'cancelled'
+      AND (
+        a.appointment_date >= date('now', 'localtime', '-7 days')
+        OR date(a.created_at) >= date('now', 'localtime', '-7 days')
+        OR date(p.paid_at) >= date('now', 'localtime', '-7 days')
+      )
+    GROUP BY a.service_id
+  `).all();
+  const countMap = new Map(recentCounts.map((r) => [Number(r.service_id), Number(r.recent_bookings || 0)]));
+  const rawServices = db.prepare('SELECT id,name,description,price,duration_minutes FROM services WHERE active = 1 ORDER BY price ASC, name ASC').all();
+  const rankedIds = [...rawServices]
+    .filter((s) => (countMap.get(Number(s.id)) || 0) > 0)
+    .sort((a, b) => (countMap.get(Number(b.id)) || 0) - (countMap.get(Number(a.id)) || 0) || a.price - b.price)
+    .slice(0, 3)
+    .map((s) => Number(s.id));
+  const bestsellerSet = new Set(rankedIds);
+  const services = rawServices.map((s) => ({
+    ...s,
+    recent_bookings: countMap.get(Number(s.id)) || 0,
+    is_bestseller: bestsellerSet.has(Number(s.id))
+  }));
+  res.json({ services, bestseller_source: rankedIds.length > 0 ? 'recent_7_days' : 'none' });
 });
 app.get('/api/public/therapists', (_req, res) => {
   const therapists = db.prepare('SELECT id,name,gender,role,shift_schedule,is_absent FROM therapists WHERE active = 1 ORDER BY id ASC').all();
@@ -266,7 +290,9 @@ app.post('/api/public/appointments', (req, res) => {
   const therapistId = req.body?.therapist_id ? Number(req.body.therapist_id) : null;
   const date = String(req.body?.appointment_date || '');
   const startTime = String(req.body?.start_time || '');
-  const notes = String(req.body?.notes || '').trim();
+  const rawNotes = String(req.body?.notes || '').trim();
+  const controlNo = String(req.body?.founding_guest_control_no || '').trim().slice(0, 32);
+  const notes = controlNo ? `[Founding Guest Control No: ${controlNo}]${rawNotes ? ` ${rawNotes}` : ''}` : rawNotes;
   const hasRoom = req.body?.has_room ? 1 : 0;
   const roomFee = hasRoom ? 100 : 0;
   if (!fullName || fullName.length > 120 || cleanPhone.length !== 11 || !Number.isInteger(serviceId) || !validDate(date) || !validTime(startTime)) {
@@ -288,15 +314,18 @@ app.post('/api/public/appointments', (req, res) => {
   if (!withinBusinessHours(date, startTime, endTime)) {
     return res.status(400).json({ error: 'Appointments must fit within branch hours: 8:00 AM to 12:00 MN daily.' });
   }
-  const customer = db.prepare('SELECT id, full_name, email FROM customers WHERE phone = ? ORDER BY id LIMIT 1').get(cleanPhone);
+  const customer = db.prepare('SELECT id, full_name, email, control_no FROM customers WHERE phone = ? ORDER BY id LIMIT 1').get(cleanPhone);
   const create = db.transaction(() => {
     let customerId = customer?.id;
     if (customerId) {
       if (email && !customer.email) {
         db.prepare('UPDATE customers SET email = ? WHERE id = ?').run(email, customerId);
       }
+      if (controlNo && !customer.control_no) {
+        db.prepare('UPDATE customers SET control_no = ? WHERE id = ?').run(controlNo, customerId);
+      }
     } else {
-      customerId = db.prepare('INSERT INTO customers (full_name,phone,email) VALUES (?,?,?)').run(fullName, cleanPhone, email).lastInsertRowid;
+      customerId = db.prepare('INSERT INTO customers (full_name,phone,email,control_no) VALUES (?,?,?,?)').run(fullName, cleanPhone, email, controlNo).lastInsertRowid;
     }
     if (customerOverlaps(customerId, date, startTime, endTime)) throw new Error('CUSTOMER_CONFLICT');
     if (overlaps(therapistId, date, startTime, endTime)) throw new Error('THERAPIST_CONFLICT');
@@ -710,7 +739,7 @@ app.post('/api/payments', staff, (req, res) => {
   const appointmentId = Number(req.body?.appointment_id);
   const method = String(req.body?.method || 'Cash');
   const reference = String(req.body?.reference || '').trim();
-  const appointment = db.prepare(`SELECT a.*, s.price, c.id AS customer_id FROM appointments a
+  const appointment = db.prepare(`SELECT a.*, s.name AS service_name, s.price, c.id AS customer_id FROM appointments a
     JOIN services s ON s.id=a.service_id JOIN customers c ON c.id=a.customer_id WHERE a.id=?`).get(appointmentId);
   if (!appointment) return res.status(404).json({ error: 'Appointment not found.' });
   if (appointment.status === 'cancelled') return res.status(400).json({ error: 'Cancelled appointments cannot be paid.' });
@@ -721,6 +750,21 @@ app.post('/api/payments', staff, (req, res) => {
   if (!Number.isFinite(amount) || amount < 0) return res.status(400).json({ error: 'Enter a valid payment amount.' });
   const discountType = String(req.body?.discount_type || 'None');
   const discountAmount = Number(req.body?.discount_amount || 0);
+  if (discountType.startsWith('Founding Guest')) {
+    const svcLower = String(appointment.service_name || '').toLowerCase();
+    const isPackageOrDiscounted =
+      svcLower.includes('package') ||
+      svcLower.includes('combo') ||
+      svcLower.includes('early bird') ||
+      svcLower.includes('evening') ||
+      svcLower.includes('japanese headspa with');
+    if (isPackageOrDiscounted) {
+      return res.status(400).json({ error: 'Founding Guest Rewards cannot be availed on package rituals or already discounted promos.' });
+    }
+    if (discountType.includes('50%') && Number(appointment.price) < 1000) {
+      return res.status(400).json({ error: 'Founding Guest 10th Visit (50% OFF) requires a minimum regular service price of ₱1,000.' });
+    }
+  }
 
   const recordPayment = db.transaction(() => {
     const result = db.prepare('INSERT INTO payments (appointment_id,customer_id,amount,method,reference,received_by,discount_type,discount_amount) VALUES (?,?,?,?,?,?,?,?)')

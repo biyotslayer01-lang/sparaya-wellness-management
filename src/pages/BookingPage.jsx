@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import {
   ArrowRight, Clock3, ShieldCheck, Check, Sparkles,
   Phone, MapPin, Heart, Award, Star,
-  ChevronRight, Navigation, Users, Gem
+  ChevronRight, Navigation, Users, Gem, Search, X, TrendingUp, Ticket
 } from 'lucide-react';
 import { Field, useApiData } from '../components/Common';
 import { api, money, todayString } from '../api';
@@ -61,6 +61,7 @@ function getServiceImage(name = '') {
 
 const CATEGORIES = [
   'All Rituals',
+  'Best Sellers',
   'Early Bird & Evening Promos',
   'Wellness Packages',
   'Japanese Headspa',
@@ -73,6 +74,7 @@ const CATEGORIES = [
 export function BookingPage({ notify }) {
   const { data: serviceData, loading: servicesLoading } = useApiData('/api/public/services', 0);
   const [selectedCategory, setSelectedCategory] = useState('All Rituals');
+  const [serviceSearch, setServiceSearch] = useState('');
 
   const [form, setForm] = useState({
     full_name: '',
@@ -81,6 +83,7 @@ export function BookingPage({ notify }) {
     service_id: '',
     appointment_date: todayString(),
     start_time: '14:00',
+    founding_guest_control_no: '',
     notes: ''
   });
   const [submitting, setSubmitting] = useState(false);
@@ -110,13 +113,23 @@ export function BookingPage({ notify }) {
   const estimatedTotal = Number(selectedService?.price || 0);
 
   const filteredServices = services.filter((s) => {
-    if (selectedCategory === 'All Rituals') return true;
     const name = s.name.toLowerCase();
+    const desc = (s.description || '').toLowerCase();
+    const searchQuery = serviceSearch.trim().toLowerCase();
+
+    if (searchQuery) {
+      const priceText = String(s.price || '');
+      const matchesSearch = name.includes(searchQuery) || desc.includes(searchQuery) || priceText.includes(searchQuery);
+      if (!matchesSearch) return false;
+    }
+
+    if (selectedCategory === 'All Rituals') return true;
+    if (selectedCategory === 'Best Sellers') return Boolean(s.is_bestseller);
     if (selectedCategory === 'Early Bird & Evening Promos') {
       return name.includes('early bird') || name.includes('evening');
     }
     if (selectedCategory === 'Wellness Packages') {
-      return name.includes('package') || name.includes('sauna') || name.includes('scrub');
+      return name.includes('sparaya wellness package');
     }
     if (selectedCategory === 'Japanese Headspa') {
       return name.includes('headspa') || name.includes('japanese');
@@ -125,10 +138,10 @@ export function BookingPage({ notify }) {
       return name.includes('facial') || name.includes('warts') || name.includes('luminous') || name.includes('radiance');
     }
     if (selectedCategory === 'Restorative Massage') {
-      return name.includes('relief') || name.includes('back') || name.includes('stone') || name.includes('ventosa') || name.includes('iteracare');
+      return name.includes('relief') || name.includes('back') || name.includes('stone') || name.includes('ventosa') || name.includes('iteracare') || name.includes('ear candling');
     }
     if (selectedCategory === 'Hand & Foot Reflexology') {
-      return name.includes('reflexology') || name.includes('foot wellness') || name.includes('hand reflexology');
+      return name.includes('reflexology');
     }
     if (selectedCategory === 'Nails, Lashes & Waxing') {
       return name.includes('manicure') || name.includes('pedicure') || name.includes('footspa') || name.includes('gel') || name.includes('lashes') || name.includes('wax') || name.includes('tint');
@@ -755,19 +768,132 @@ export function BookingPage({ notify }) {
                   whiteSpace: 'nowrap',
                   flexShrink: 0,
                   transition: 'all 0.2s ease',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
                   boxShadow: selectedCategory === cat ? '0 4px 12px rgba(35,77,56,0.25)' : 'none'
                 }}
               >
+                {cat === 'Best Sellers' && <TrendingUp size={14} color={selectedCategory === cat ? '#e2c286' : '#c29d59'} />}
                 {cat}
               </button>
             ))}
           </div>
+
+          {/* Search list directly below category choices */}
+          <div style={{ maxWidth: '580px', margin: '18px auto 0' }}>
+            <div
+              className="sparaya-service-search"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                background: 'var(--bg-card, #ffffff)',
+                border: '1.5px solid var(--border-color, #d8e5db)',
+                borderRadius: '14px',
+                padding: '10px 14px',
+                boxShadow: '0 6px 18px rgba(35, 77, 56, 0.05)'
+              }}
+            >
+              <Search size={18} color="#c29d59" style={{ flexShrink: 0 }} />
+              <input
+                type="text"
+                value={serviceSearch}
+                onChange={(e) => setServiceSearch(e.target.value)}
+                placeholder="Search treatment, ritual, or price (e.g. Headspa, Ventosa, Nails)..."
+                aria-label="Search treatments and packages"
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  border: 'none',
+                  outline: 'none',
+                  background: 'transparent',
+                  color: 'var(--text-primary, #183324)',
+                  fontSize: '0.94rem',
+                  fontWeight: 600
+                }}
+              />
+              {serviceSearch && (
+                <button
+                  type="button"
+                  onClick={() => setServiceSearch('')}
+                  aria-label="Clear treatment search"
+                  style={{
+                    background: 'var(--chip-bg, #eaf3ed)',
+                    color: 'var(--brand-primary, #234d38)',
+                    border: 'none',
+                    borderRadius: '50%',
+                    width: '26px',
+                    height: '26px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                    flexShrink: 0
+                  }}
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+            <div style={{ marginTop: '8px', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-muted, #5e7a6a)' }}>
+              {serviceSearch.trim()
+                ? `Showing ${filteredServices.length} matching treatment${filteredServices.length === 1 ? '' : 's'} in ${selectedCategory}`
+                : selectedCategory === 'Best Sellers'
+                  ? 'Best Sellers are ranked dynamically from guest bookings over the last 7 days'
+                  : `Showing ${filteredServices.length} available treatment${filteredServices.length === 1 ? '' : 's'}`}
+            </div>
+          </div>
         </div>
 
-        <div className="sparaya-services-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))', gap: '20px', marginBottom: '30px' }}>
+        <div className="sparaya-services-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))', gap: '20px', marginBottom: '44px' }}>
           {servicesLoading ? (
             <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '40px' }}>
               Loading treatment rituals...
+            </div>
+          ) : filteredServices.length === 0 ? (
+            <div
+              style={{
+                gridColumn: '1 / -1',
+                background: 'var(--bg-card, #ffffff)',
+                border: '1.5px solid var(--border-color, #d8e5db)',
+                borderRadius: '20px',
+                padding: '38px 24px',
+                textAlign: 'center'
+              }}
+            >
+              <div style={{ width: '48px', height: '48px', margin: '0 auto 14px', borderRadius: '50%', background: 'var(--chip-bg, #eaf3ed)', color: '#c29d59', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                {selectedCategory === 'Best Sellers' ? <TrendingUp size={22} /> : <Search size={22} />}
+              </div>
+              <h3 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '1.3rem', fontWeight: 800, color: 'var(--brand-primary, #234d38)', margin: '0 0 8px' }}>
+                {selectedCategory === 'Best Sellers' && !serviceSearch.trim()
+                  ? 'No Recent Best Sellers Recorded Yet'
+                  : 'No Matching Treatments Found'}
+              </h3>
+              <p style={{ color: 'var(--text-secondary, #3b5747)', fontSize: '0.94rem', maxWidth: '520px', margin: '0 auto 18px', lineHeight: 1.55 }}>
+                {selectedCategory === 'Best Sellers' && !serviceSearch.trim()
+                  ? 'Best Sellers highlight our top treatments automatically based on actual bookings from the last 7 days. Explore All Rituals to book your session.'
+                  : 'Try another keyword or clear your search filter to see all available SPARAYA treatments.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setServiceSearch('');
+                  setSelectedCategory('All Rituals');
+                }}
+                style={{
+                  background: 'linear-gradient(135deg, #234d38 0%, #2f6b4e 100%)',
+                  color: '#ffffff',
+                  border: '1px solid #c29d59',
+                  padding: '10px 22px',
+                  borderRadius: '25px',
+                  fontSize: '0.88rem',
+                  fontWeight: 700,
+                  cursor: 'pointer'
+                }}
+              >
+                View All Rituals
+              </button>
             </div>
           ) : (
             filteredServices.map((svc) => {
@@ -798,6 +924,12 @@ export function BookingPage({ notify }) {
                       style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                     />
                     <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(17,39,28,0.85) 0%, rgba(17,39,28,0.1) 60%, transparent 100%)' }} />
+
+                    {svc.is_bestseller && (
+                      <div style={{ position: 'absolute', top: '12px', left: '12px', background: 'linear-gradient(135deg, #c29d59 0%, #e2c286 100%)', color: '#123225', padding: '4px 10px', borderRadius: '20px', fontSize: '0.72rem', fontWeight: 900, letterSpacing: '0.05em', display: 'inline-flex', alignItems: 'center', gap: '4px', boxShadow: '0 4px 12px rgba(0,0,0,0.25)' }}>
+                        <TrendingUp size={12} /> BEST SELLER
+                      </div>
+                    )}
 
                     <div style={{ position: 'absolute', bottom: '10px', left: '14px', background: 'rgba(18, 50, 37, 0.92)', border: '1px solid rgba(194, 157, 89, 0.45)', color: '#e2c286', fontSize: '0.78rem', fontWeight: 800, padding: '3px 9px', borderRadius: '6px', letterSpacing: '0.04em' }}>
                       {svc.duration_minutes} MINS RITUAL
@@ -852,6 +984,140 @@ export function BookingPage({ notify }) {
               );
             })
           )}
+        </div>
+
+        {/* FOUNDING GUEST REWARDS SHOWCASE */}
+        <div
+          id="founding-guest-rewards"
+          style={{
+            background: 'linear-gradient(145deg, #102a1f 0%, #1d4432 58%, #123225 100%)',
+            borderRadius: '26px',
+            border: '1.5px solid rgba(194, 157, 89, 0.55)',
+            boxShadow: '0 18px 44px rgba(18, 50, 37, 0.18)',
+            padding: 'clamp(22px, 3.5vw, 38px)',
+            color: '#f2f7f4'
+          }}
+        >
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))', gap: '28px', alignItems: 'center' }}>
+            {/* Card Identity & Tiers */}
+            <div>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(194, 157, 89, 0.16)', border: '1px solid rgba(194, 157, 89, 0.45)', color: '#e2c286', padding: '5px 14px', borderRadius: '25px', fontSize: '0.76rem', fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '14px' }}>
+                <Ticket size={14} /> LOYALTY PRIVILEGE CARD
+              </div>
+
+              <h3 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 'clamp(1.65rem, 3vw, 2.2rem)', fontWeight: 800, color: '#e2c286', margin: '0 0 6px', lineHeight: 1.15 }}>
+                Founding Guest Rewards
+              </h3>
+              <p style={{ fontSize: '0.96rem', color: '#c8ded1', margin: '0 0 22px', lineHeight: 1.6 }}>
+                Thank you for supporting SPARAYA! Present your physical <strong style={{ color: '#e2c286' }}>Founding Guest</strong> card on every regular visit to collect stamps and unlock exclusive loyalty discounts.
+              </p>
+
+              <div style={{ display: 'grid', gap: '12px', marginBottom: '20px' }}>
+                <div style={{ background: 'rgba(255, 255, 255, 0.06)', border: '1px solid rgba(194, 157, 89, 0.35)', borderRadius: '14px', padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+                  <div>
+                    <div style={{ fontSize: '0.76rem', fontWeight: 800, color: '#e2c286', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                      5th Visit Milestone
+                    </div>
+                    <div style={{ fontSize: '1.08rem', fontWeight: 800, color: '#ffffff', marginTop: '2px' }}>
+                      10% OFF on Regular Services
+                    </div>
+                  </div>
+                  <div style={{ background: 'linear-gradient(135deg, #c29d59 0%, #e2c286 100%)', color: '#123225', fontWeight: 900, fontSize: '0.92rem', padding: '6px 12px', borderRadius: '10px', flexShrink: 0 }}>
+                    10% OFF
+                  </div>
+                </div>
+
+                <div style={{ background: 'rgba(194, 157, 89, 0.14)', border: '1.5px solid #c29d59', borderRadius: '14px', padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+                  <div>
+                    <div style={{ fontSize: '0.76rem', fontWeight: 800, color: '#e2c286', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                      10th Visit Milestone
+                    </div>
+                    <div style={{ fontSize: '1.08rem', fontWeight: 800, color: '#ffffff', marginTop: '2px' }}>
+                      50% OFF on Regular Services
+                    </div>
+                    <div style={{ fontSize: '0.8rem', color: '#c8ded1', marginTop: '2px' }}>
+                      Minimum 1,000 pesos regular service spend
+                    </div>
+                  </div>
+                  <div style={{ background: 'linear-gradient(135deg, #c29d59 0%, #e2c286 100%)', color: '#123225', fontWeight: 900, fontSize: '0.92rem', padding: '6px 12px', borderRadius: '10px', flexShrink: 0 }}>
+                    50% OFF
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 10-Stamp Physical Card Mirror + Rules */}
+            <div style={{ background: 'rgba(10, 29, 21, 0.72)', border: '1px solid rgba(194, 157, 89, 0.4)', borderRadius: '20px', padding: '22px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '16px', borderBottom: '1px solid rgba(194, 157, 89, 0.25)', paddingBottom: '12px' }}>
+                <div>
+                  <div style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '1.2rem', fontWeight: 800, color: '#e2c286' }}>
+                    SPAraya Founding Guest
+                  </div>
+                  <div style={{ fontSize: '0.76rem', color: '#a1c2b0' }}>10-Visit Stamp Tracker</div>
+                </div>
+                <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#e2c286', border: '1px solid rgba(194, 157, 89, 0.5)', padding: '4px 10px', borderRadius: '8px', letterSpacing: '0.05em' }}>
+                  Control No. Required
+                </span>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: '10px', marginBottom: '18px' }}>
+                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((visit) => {
+                  const isRewardSpot = visit === 5 || visit === 10;
+                  return (
+                    <div
+                      key={visit}
+                      style={{
+                        aspectRatio: '1 / 1',
+                        borderRadius: '50%',
+                        background: isRewardSpot ? 'linear-gradient(135deg, #c29d59 0%, #e2c286 100%)' : 'rgba(255, 255, 255, 0.94)',
+                        border: isRewardSpot ? '2px solid #ffffff' : '2px solid #c29d59',
+                        color: '#123225',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontWeight: 900,
+                        fontSize: isRewardSpot ? '0.72rem' : '0.84rem',
+                        lineHeight: 1.05,
+                        boxShadow: isRewardSpot ? '0 4px 14px rgba(226, 194, 134, 0.35)' : 'none'
+                      }}
+                    >
+                      <span>{visit}</span>
+                      {visit === 5 && <span style={{ fontSize: '0.6rem', fontWeight: 800 }}>10%</span>}
+                      {visit === 10 && <span style={{ fontSize: '0.6rem', fontWeight: 800 }}>50%</span>}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div style={{ fontSize: '0.79rem', color: '#c8ded1', lineHeight: 1.55, marginBottom: '16px', background: 'rgba(255, 255, 255, 0.04)', borderRadius: '12px', padding: '12px 14px', border: '1px solid rgba(194, 157, 89, 0.2)' }}>
+                <strong style={{ color: '#e2c286', display: 'block', marginBottom: '4px' }}>Card Guidelines:</strong>
+                Cannot avail if the service is categorized as packages or already at its discount price. One discount can avail per service. Non-transferable &middot; One reward per guest.
+              </div>
+
+              <button
+                type="button"
+                onClick={(e) => scrollToSection(e, 'reservation-section')}
+                style={{
+                  width: '100%',
+                  background: 'linear-gradient(135deg, #c29d59 0%, #e2c286 100%)',
+                  color: '#123225',
+                  border: 'none',
+                  padding: '11px 18px',
+                  borderRadius: '12px',
+                  fontSize: '0.9rem',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px'
+                }}
+              >
+                <Award size={16} /> Book &amp; Enter Founding Guest Control No.
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1028,6 +1294,7 @@ export function BookingPage({ notify }) {
                       service_id: '',
                       appointment_date: todayString(),
                       start_time: '14:00',
+                      founding_guest_control_no: '',
                       notes: ''
                     });
                   }}
@@ -1160,6 +1427,16 @@ export function BookingPage({ notify }) {
                     value={form.start_time}
                     onChange={(v) => update('start_time', v)}
                     hint="Operating Hours: 8:00 AM – 12:00 MN"
+                  />
+                </div>
+
+                <div style={{ marginBottom: '20px' }}>
+                  <Field
+                    label="Founding Guest Card Control No. (Optional)"
+                    value={form.founding_guest_control_no}
+                    onChange={(v) => update('founding_guest_control_no', v)}
+                    placeholder="e.g. 000271"
+                    hint="Present your physical card upon arrival to collect your visit stamp or 5th/10th visit regular-service reward."
                   />
                 </div>
 

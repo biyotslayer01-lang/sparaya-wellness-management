@@ -172,6 +172,11 @@ try {
   if (!invCols.includes('encoded_by')) {
     db.exec("ALTER TABLE inventory_items ADD COLUMN encoded_by TEXT DEFAULT ''");
   }
+
+  const custCols = db.prepare("PRAGMA table_info(customers)").all().map((c) => c.name);
+  if (!custCols.includes('control_no')) {
+    db.exec("ALTER TABLE customers ADD COLUMN control_no TEXT DEFAULT ''");
+  }
 } catch (_err) {
   // columns already exist
 }
@@ -330,14 +335,10 @@ try {
     
     // Packages & Rituals
     ['SPARAYA Wellness Package (All-in-One)', '90 mins Touch of Sparaya Full Body Massage + 15 mins Sauna + Full Body Scrub.', 999, 120],
-    ['Body Scrub (Exfoliate Natural Salts)', 'Experience the art of self care with purifying natural exfoliating body salts.', 399, 45],
-    ['Sauna Session (15 Mins)', '15-minute soothing detoxifying sauna experience.', 199, 15],
 
     // Restorative Massage Rituals
     ['Head & Neck Back Relief (30 Mins)', 'Targeted tension release for tired head, neck, and upper back muscles.', 249, 30],
     ['Head & Neck Back Relief (60 Mins)', 'Comprehensive 1-hour relief for chronic neck, shoulder, and back tension.', 299, 60],
-    ['Foot Wellness (30 Mins)', 'Refreshing acupressure foot soak and relaxing massage.', 199, 30],
-    ['Foot Wellness (60 Mins)', 'Deep 60-minute relaxing foot massage and circulation therapy.', 249, 60],
     ['Hand Reflexology (30 Mins)', 'Targeted acupressure pressure points for tired palms and arms.', 300, 30],
     ['Hand Reflexology (60 Mins)', 'Comprehensive 1-hour hand and arm restorative therapy.', 400, 60],
     ['Foot Reflexology (30 Mins)', 'Authentic reflex zone therapy to relieve bodily fatigue.', 300, 30],
@@ -388,6 +389,18 @@ try {
     } else {
       updateSvc.run(price, dur, name.toUpperCase());
     }
+  }
+
+  // Deactivate removed standalone Sauna, Body Scrub, and Foot Wellness items while keeping historical records intact
+  const deactivatedServices = [
+    'SAUNA SESSION (15 MINS)',
+    'BODY SCRUB (EXFOLIATE NATURAL SALTS)',
+    'FOOT WELLNESS (30 MINS)',
+    'FOOT WELLNESS (60 MINS)'
+  ];
+  const deactivateStmt = db.prepare('UPDATE services SET active = 0 WHERE UPPER(name) = ?');
+  for (const removedName of deactivatedServices) {
+    deactivateStmt.run(removedName);
   }
 } catch (e) {
   console.error('Error synchronizing services:', e);

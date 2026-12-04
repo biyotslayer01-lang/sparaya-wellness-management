@@ -25,6 +25,15 @@ export function TransactionsPage({ refreshKey, onChanged, notify }) {
   );
   const unpaid = (unpaidData?.appointments || []).filter((a) => a.status !== 'cancelled');
   const selected = unpaid.find((a) => String(a.id) === String(form.appointment_id));
+  const selectedNameLower = String(selected?.service_name || '').toLowerCase();
+  const isPackageOrDiscounted =
+    selectedNameLower.includes('package') ||
+    selectedNameLower.includes('combo') ||
+    selectedNameLower.includes('early bird') ||
+    selectedNameLower.includes('evening') ||
+    selectedNameLower.includes('japanese headspa with');
+  const eligible10thVisit = Boolean(selected) && !isPackageOrDiscounted && Number(selected.service_price || 0) >= 1000;
+  const eligible5thVisit = Boolean(selected) && !isPackageOrDiscounted;
 
   const open = () => {
     setForm({
@@ -169,6 +178,29 @@ export function TransactionsPage({ refreshKey, onChanged, notify }) {
                     >
                       Special Promo (10%)
                     </button>
+                    <button
+                      type="button"
+                      className={`discount-pill ${form.discount_type === 'Founding Guest 5th (10%)' ? 'selected' : ''}`}
+                      disabled={!eligible5thVisit}
+                      title={!eligible5thVisit ? 'Available only on regular non-package services' : 'Apply 10% Founding Guest 5th Visit reward'}
+                      style={!eligible5thVisit ? { opacity: 0.45, cursor: 'not-allowed' } : undefined}
+                      onClick={() => applyDiscountPreset('Founding Guest 5th (10%)', 10)}
+                    >
+                      Founding Guest 5th (10%)
+                    </button>
+                    <button
+                      type="button"
+                      className={`discount-pill ${form.discount_type === 'Founding Guest 10th (50%)' ? 'selected' : ''}`}
+                      disabled={!eligible10thVisit}
+                      title={!eligible10thVisit ? 'Requires regular non-package service of at least ₱1,000' : 'Apply 50% Founding Guest 10th Visit reward'}
+                      style={!eligible10thVisit ? { opacity: 0.45, cursor: 'not-allowed' } : undefined}
+                      onClick={() => applyDiscountPreset('Founding Guest 10th (50%)', 50)}
+                    >
+                      Founding Guest 10th (50%)
+                    </button>
+                  </div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '6px' }}>
+                    Founding Guest Rewards apply to regular non-package services only (10th visit 50% OFF requires min ₱1,000; one discount per service).
                   </div>
                 </div>
 
