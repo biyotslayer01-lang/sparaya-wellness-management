@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, Pencil, ChevronRight, Sparkles, Camera, Image as ImageIcon } from 'lucide-react';
+import { Plus, Pencil, ChevronRight, Camera, Image as ImageIcon } from 'lucide-react';
 import { PageHeading, LoadingLine, InlineError, Modal, Field, PhotoPickerField, useApiData } from '../components/Common';
 import { api, money } from '../api';
 
@@ -181,12 +181,6 @@ export function ServicesPage({ user, refreshKey, onChanged, notify }) {
         secondaryActionLabel="Website photos"
         secondaryActionIcon={ImageIcon}
       />
-      <div className="service-note">
-        <div className="note-icon"><Sparkles size={17} /></div>
-        <p>
-          <strong>Live Photo Editing:</strong> Click the camera icon on any treatment card—or <strong>Website photos</strong> above—to change service photos, the Front Page welcome banner, or the SPARAYA logo anytime.
-        </p>
-      </div>
       {error && <InlineError message={error} />}
       <div className="service-grid">
         {loading ? (
