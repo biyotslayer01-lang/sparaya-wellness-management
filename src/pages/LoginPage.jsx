@@ -1,24 +1,83 @@
 import React, { useState } from 'react';
-import { Sparkles, Mail, LockKeyhole, Eye, EyeOff, CircleAlert, ArrowRight, MapPin, Phone } from 'lucide-react';
+import { Sparkles, Mail, LockKeyhole, Eye, EyeOff, CircleAlert, ArrowRight, ArrowLeft, MapPin, Phone, ShieldCheck, RefreshCw } from 'lucide-react';
 import { ThemeToggle } from '../context/ThemeContext';
+import { api } from '../api';
 
-export function LoginPage({ onLogin, notify }) {
+export function LoginPage({ onLogin, onVerifyCaptcha, notify }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [captchaStep, setCaptchaStep] = useState(null);
+  const [captchaAnswer, setCaptchaAnswer] = useState('');
+  const [refreshingCaptcha, setRefreshingCaptcha] = useState(false);
 
   const submit = async (event) => {
     event.preventDefault();
     setError('');
     setLoading(true);
     try {
-      await onLogin(email, password);
+      const result = await onLogin(email, password);
+      if (result?.requiresCaptcha) {
+        setCaptchaStep({
+          pendingToken: result.pendingToken,
+          captchaToken: result.captchaToken,
+          captchaImage: result.captchaImage,
+          firstName: result.firstName || 'Staff'
+        });
+        setCaptchaAnswer('');
+        notify('Password verified. Complete the CAPTCHA check to enter the portal.');
+      }
     } catch (err) {
       const msg = err.message || 'Incorrect email or password. Please try again.';
       setError(msg);
       notify(msg, 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const refreshCaptcha = async () => {
+    if (!captchaStep?.pendingToken) return;
+    setRefreshingCaptcha(true);
+    setError('');
+    try {
+      const next = await api('/api/auth/refresh-captcha', {
+        method: 'POST',
+        body: JSON.stringify({ pendingToken: captchaStep.pendingToken })
+      });
+      setCaptchaStep((old) => old ? { ...old, captchaToken: next.captchaToken, captchaImage: next.captchaImage } : null);
+      setCaptchaAnswer('');
+    } catch (err) {
+      setError(err.message || 'Session expired. Please sign in again.');
+      setCaptchaStep(null);
+    } finally {
+      setRefreshingCaptcha(false);
+    }
+  };
+
+  const submitCaptcha = async (event) => {
+    event.preventDefault();
+    if (!captchaStep) return;
+    setError('');
+    setLoading(true);
+    try {
+      await onVerifyCaptcha({
+        pendingToken: captchaStep.pendingToken,
+        captchaToken: captchaStep.captchaToken,
+        answer: captchaAnswer
+      });
+    } catch (err) {
+      const msg = err.message || 'Incorrect CAPTCHA code. Please try again.';
+      setError(msg);
+      notify(msg, 'error');
+      if (err.data?.expired) {
+        setCaptchaStep(null);
+      } else if (err.data?.captchaToken && err.data?.captchaImage) {
+        setCaptchaStep((old) => old ? { ...old, captchaToken: err.data.captchaToken, captchaImage: err.data.captchaImage } : null);
+        setCaptchaAnswer('');
+      }
     } finally {
       setLoading(false);
     }
@@ -190,34 +249,164 @@ export function LoginPage({ onLogin, notify }) {
             </a>
           </div>
 
-          <div className="login-kicker"><span className="kicker-line" /> STAFF PORTAL</div>
-          <h1>Welcome <em>back.</em></h1>
-          <p className="login-subtitle">Sign in to manage your branch operations.</p>
-          <form className="login-form" onSubmit={submit}>
-            <label className="field-label">Email address</label>
-            <div className="input-icon-wrap">
-              <Mail size={19} />
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="owner@sparaya.com" required autoComplete="username" />
-            </div>
-            <label className="field-label">Password</label>
-            <div className="input-icon-wrap">
-              <LockKeyhole size={19} />
-              <input type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" required autoComplete="current-password" />
-              <button type="button" className="password-toggle" onClick={() => setShowPassword(!showPassword)} aria-label="Toggle password visibility">
-                {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
-              </button>
-            </div>
+          {captchaStep ? (
+            <>
+              <div className="login-kicker"><span className="kicker-line" /> SECURITY VERIFICATION</div>
+              <h1>Verify <em>access.</em></h1>
+              <p className="login-subtitle">
+                Hi <strong>{captchaStep.firstName}</strong>, complete the CAPTCHA challenge below before entering the SPARAYA portal.
+              </p>
 
-            {error && (
-              <div className="login-error-alert" style={{ marginTop: '14px' }}>
-                <CircleAlert size={20} style={{ flexShrink: 0 }} />
-                <span>{error}</span>
-              </div>
-            )}
-            <button className="primary-button login-submit" type="submit" disabled={loading} style={{ marginTop: '16px' }}>
-              {loading ? 'Signing in...' : 'Sign in to workspace'} <ArrowRight size={19} />
-            </button>
-          </form>
+              <form className="login-form" onSubmit={submitCaptcha}>
+                <div
+                  style={{
+                    background: 'var(--bg-card-alt, #f1f6f2)',
+                    border: '1.5px solid #c29d59',
+                    borderRadius: '16px',
+                    padding: '16px',
+                    marginBottom: '16px'
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', gap: '8px' }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', fontWeight: 800, color: 'var(--brand-primary, #234d38)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                      <ShieldCheck size={16} color="#c29d59" /> Human Check
+                    </span>
+                    <button
+                      type="button"
+                      onClick={refreshCaptcha}
+                      disabled={refreshingCaptcha || loading}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '5px',
+                        background: 'var(--bg-card, #ffffff)',
+                        color: 'var(--brand-primary, #234d38)',
+                        border: '1px solid var(--border-color, #d8e5db)',
+                        borderRadius: '8px',
+                        padding: '5px 10px',
+                        fontSize: '0.76rem',
+                        fontWeight: 700,
+                        cursor: refreshingCaptcha ? 'wait' : 'pointer'
+                      }}
+                    >
+                      <RefreshCw size={13} /> New Code
+                    </button>
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '12px' }}>
+                    <img
+                      src={captchaStep.captchaImage}
+                      alt="Security verification code"
+                      style={{
+                        width: '220px',
+                        height: '56px',
+                        borderRadius: '10px',
+                        border: '1.5px solid var(--border-color, #d8e5db)',
+                        display: 'block',
+                        userSelect: 'none'
+                      }}
+                    />
+                  </div>
+
+                  <label className="field-label" style={{ display: 'block', marginBottom: '6px' }}>
+                    Enter the 6-character code above
+                  </label>
+                  <input
+                    type="text"
+                    value={captchaAnswer}
+                    onChange={(e) => setCaptchaAnswer(e.target.value.toUpperCase())}
+                    placeholder="e.g. A7K9PM"
+                    maxLength={8}
+                    required
+                    autoFocus
+                    autoComplete="off"
+                    style={{
+                      width: '100%',
+                      padding: '12px 14px',
+                      borderRadius: '10px',
+                      border: '1.5px solid var(--border-color, #d8e5db)',
+                      background: 'var(--bg-card, #ffffff)',
+                      color: 'var(--text-primary)',
+                      fontSize: '1.08rem',
+                      fontWeight: 800,
+                      letterSpacing: '0.22em',
+                      textAlign: 'center',
+                      textTransform: 'uppercase'
+                    }}
+                  />
+                </div>
+
+                {error && (
+                  <div className="login-error-alert" style={{ marginBottom: '12px' }}>
+                    <CircleAlert size={20} style={{ flexShrink: 0 }} />
+                    <span>{error}</span>
+                  </div>
+                )}
+
+                <button className="primary-button login-submit" type="submit" disabled={loading || !captchaAnswer.trim()} style={{ marginTop: '4px' }}>
+                  {loading ? 'Verifying...' : 'Verify & Enter Portal'} <ArrowRight size={19} />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCaptchaStep(null);
+                    setCaptchaAnswer('');
+                    setError('');
+                  }}
+                  style={{
+                    marginTop: '10px',
+                    width: '100%',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '6px',
+                    background: 'transparent',
+                    color: 'var(--text-secondary, #3b5747)',
+                    border: '1px solid var(--border-color, #d8e5db)',
+                    borderRadius: '10px',
+                    padding: '10px 14px',
+                    fontSize: '0.86rem',
+                    fontWeight: 700,
+                    cursor: 'pointer'
+                  }}
+                >
+                  <ArrowLeft size={15} /> Back to Sign In
+                </button>
+              </form>
+            </>
+          ) : (
+            <>
+              <div className="login-kicker"><span className="kicker-line" /> STAFF PORTAL</div>
+              <h1>Welcome <em>back.</em></h1>
+              <p className="login-subtitle">Sign in to manage your branch operations.</p>
+              <form className="login-form" onSubmit={submit}>
+                <label className="field-label">Email address</label>
+                <div className="input-icon-wrap">
+                  <Mail size={19} />
+                  <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="owner@sparaya.com" required autoComplete="username" />
+                </div>
+                <label className="field-label">Password</label>
+                <div className="input-icon-wrap">
+                  <LockKeyhole size={19} />
+                  <input type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" required autoComplete="current-password" />
+                  <button type="button" className="password-toggle" onClick={() => setShowPassword(!showPassword)} aria-label="Toggle password visibility">
+                    {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                  </button>
+                </div>
+
+                {error && (
+                  <div className="login-error-alert" style={{ marginTop: '14px' }}>
+                    <CircleAlert size={20} style={{ flexShrink: 0 }} />
+                    <span>{error}</span>
+                  </div>
+                )}
+                <button className="primary-button login-submit" type="submit" disabled={loading} style={{ marginTop: '16px' }}>
+                  {loading ? 'Signing in...' : 'Sign in to workspace'} <ArrowRight size={19} />
+                </button>
+              </form>
+            </>
+          )}
           <div className="login-legal">Authorized personnel only · Activity may be recorded for security.</div>
         </div>
       </div>

@@ -122,9 +122,24 @@ function App() {
 
   const login = async (email, password) => {
     const result = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+    if (result.requiresCaptcha) {
+      return result;
+    }
     setUser(result.user);
     navigate('dashboard');
     notify(`Welcome back, ${result.user.full_name.split(' ')[0]}.`);
+    return result;
+  };
+
+  const verifyCaptcha = async ({ pendingToken, captchaToken, answer }) => {
+    const result = await api('/api/auth/verify-captcha', {
+      method: 'POST',
+      body: JSON.stringify({ pendingToken, captchaToken, answer })
+    });
+    setUser(result.user);
+    navigate('dashboard');
+    notify(`Welcome back, ${result.user.full_name.split(' ')[0]}.`);
+    return result;
   };
 
   const logout = async () => {
@@ -160,7 +175,7 @@ function App() {
   );
   if (!user) return (
     <>
-      <LoginPage onLogin={login} notify={notify} />
+      <LoginPage onLogin={login} onVerifyCaptcha={verifyCaptcha} notify={notify} />
       {toast && <Toast toast={toast} onClose={() => setToast(null)} />}
     </>
   );

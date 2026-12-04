@@ -20,7 +20,11 @@ export async function api(path, options = {}) {
     credentials: 'same-origin'
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || 'Request failed. Please try again.');
+  if (!response.ok) {
+    const err = new Error(data.error || 'Request failed. Please try again.');
+    err.data = data;
+    throw err;
+  }
   return data;
 }
 

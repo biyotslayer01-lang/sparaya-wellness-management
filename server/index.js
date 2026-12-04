@@ -222,6 +222,57 @@ function appointmentRows(where = '', params = []) {
     ORDER BY a.appointment_date DESC, a.start_time DESC`).all(...params);
 }
 
+const usedCaptchaJtis = new Map();
+function pruneExpiredCaptchas() {
+  const now = Date.now();
+  for (const [jti, exp] of usedCaptchaJtis.entries()) {
+    if (exp <= now) usedCaptchaJtis.delete(jti);
+  }
+}
+
+function generateCaptchaChallenge(userId) {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 6; i += 1) {
+    code += alphabet[crypto.randomInt(0, alphabet.length)];
+  }
+  const jti = crypto.randomBytes(16).toString('hex');
+  const captchaToken = jwt.sign(
+    { sub: userId, code, jti, purpose: 'login_captcha' },
+    JWT_SECRET,
+    { expiresIn: '5m', issuer: '2hands-wellness' }
+  );
+
+  // Build crisp SVG challenge with botanical lines and per-character transform
+  const charsSvg = code.split('').map((ch, i) => {
+    const x = 22 + i * 31 + crypto.randomInt(-3, 4);
+    const y = 37 + crypto.randomInt(-5, 6);
+    const rot = crypto.randomInt(-18, 19);
+    const fill = i % 2 === 0 ? '#123225' : '#234d38';
+    return `<text x="${x}" y="${y}" transform="rotate(${rot} ${x} ${y})" font-family="Georgia, serif" font-size="26" font-weight="800" fill="${fill}" letter-spacing="1">${ch}</text>`;
+  }).join('');
+
+  const linesSvg = Array.from({ length: 5 }, (_, idx) => {
+    const x1 = crypto.randomInt(0, 40);
+    const y1 = crypto.randomInt(6, 50);
+    const x2 = crypto.randomInt(170, 220);
+    const y2 = crypto.randomInt(6, 50);
+    const stroke = idx % 2 === 0 ? 'rgba(194, 157, 89, 0.55)' : 'rgba(47, 107, 78, 0.35)';
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="1.6" />`;
+  }).join('');
+
+  const dotsSvg = Array.from({ length: 18 }, () => {
+    const cx = crypto.randomInt(6, 214);
+    const cy = crypto.randomInt(6, 50);
+    const r = crypto.randomInt(1, 3);
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(194, 157, 89, 0.45)" />`;
+  }).join('');
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="56" viewBox="0 0 220 56"><rect width="220" height="56" rx="10" fill="#f3f7f4" />${dotsSvg}${linesSvg}${charsSvg}</svg>`;
+  const captchaImage = `data:image/svg+xml;base64,${Buffer.from(svg, 'utf8').toString('base64')}`;
+  return { captchaToken, captchaImage };
+}
+
 app.post('/api/auth/login', authLimiter, async (req, res) => {
   const email = String(req.body?.email || '').trim().toLowerCase();
   const password = String(req.body?.password || '');
@@ -236,8 +287,70 @@ app.post('/api/auth/login', authLimiter, async (req, res) => {
   if (!passwordMatches) {
     return res.status(401).json({ error: 'Incorrect email or password.' });
   }
+  const pendingToken = jwt.sign(
+    { sub: user.id, purpose: 'captcha_pending' },
+    JWT_SECRET,
+    { expiresIn: '5m', issuer: '2hands-wellness' }
+  );
+  const { captchaToken, captchaImage } = generateCaptchaChallenge(user.id);
+  res.json({
+    requiresCaptcha: true,
+    pendingToken,
+    captchaToken,
+    captchaImage,
+    firstName: user.full_name.split(' ')[0]
+  });
+});
+
+app.post('/api/auth/refresh-captcha', (req, res) => {
+  const pendingToken = String(req.body?.pendingToken || '');
+  if (!pendingToken) return res.status(400).json({ error: 'Verification session missing. Please sign in again.' });
+  try {
+    const payload = jwt.verify(pendingToken, JWT_SECRET, { issuer: '2hands-wellness' });
+    if (payload.purpose !== 'captcha_pending') throw new Error('INVALID_PURPOSE');
+    const user = db.prepare('SELECT id, active FROM users WHERE id = ?').get(payload.sub);
+    if (!user || !user.active) return res.status(401).json({ error: 'Account unavailable. Please sign in again.' });
+    const { captchaToken, captchaImage } = generateCaptchaChallenge(user.id);
+    res.json({ captchaToken, captchaImage });
+  } catch (_err) {
+    return res.status(401).json({ error: 'Verification session expired. Please sign in again.' });
+  }
+});
+
+app.post('/api/auth/verify-captcha', authLimiter, (req, res) => {
+  const pendingToken = String(req.body?.pendingToken || '');
+  const captchaToken = String(req.body?.captchaToken || '');
+  const answer = String(req.body?.answer || '').trim().toUpperCase();
+  if (!pendingToken || !captchaToken || !answer) {
+    return res.status(400).json({ error: 'Please enter the verification code shown above.' });
+  }
+  pruneExpiredCaptchas();
+  let pending;
+  let challenge;
+  try {
+    pending = jwt.verify(pendingToken, JWT_SECRET, { issuer: '2hands-wellness' });
+    challenge = jwt.verify(captchaToken, JWT_SECRET, { issuer: '2hands-wellness' });
+  } catch (_err) {
+    return res.status(401).json({ error: 'Verification expired. Please sign in again.', expired: true });
+  }
+  if (pending.purpose !== 'captcha_pending' || challenge.purpose !== 'login_captcha' || pending.sub !== challenge.sub) {
+    return res.status(401).json({ error: 'Invalid verification session. Please sign in again.', expired: true });
+  }
+  if (usedCaptchaJtis.has(challenge.jti)) {
+    const next = generateCaptchaChallenge(pending.sub);
+    return res.status(400).json({ error: 'That code was already used. Please solve the new code.', ...next });
+  }
+  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(pending.sub);
+  if (!user || !user.active) {
+    return res.status(401).json({ error: 'This account is inactive. Contact the administrator.', expired: true });
+  }
+  usedCaptchaJtis.set(challenge.jti, Date.now() + 5 * 60 * 1000);
+  if (!safeEqual(answer, String(challenge.code || '').toUpperCase())) {
+    const next = generateCaptchaChallenge(user.id);
+    return res.status(400).json({ error: 'Incorrect CAPTCHA code. Please try the new code.', ...next });
+  }
   signInCookie(res, user);
-  audit(user.id, 'LOGIN', 'user', user.id, 'Successful sign in');
+  audit(user.id, 'LOGIN', 'user', user.id, 'Successful sign in with CAPTCHA verification');
   res.json({ user: publicUser(user) });
 });
 
